@@ -26,6 +26,10 @@ txt - Text files (.txt)
 
 
 
+log - Log files (.log)
+
+
+
 bin - Binary files (.bin)
 
 
@@ -78,7 +82,7 @@ Note 4: "any", "all", and "every" will be ignored and excluded if **check\_type*
 
 
 
-Purpose: Initialization of Chloe_Felina's "brain".
+Purpose: Initialization of Chloe\_Felina's "brain".
 
 
 
@@ -86,11 +90,11 @@ Parameters:
 
 
 
-**database\_location** (*String* or *NoneType*) - This dictates the directory/folder where the database used by Chloe_Felina will be generated. If this is not specified, it will try to default to the current user's Documents folder. Please note that specific locations on the user's local machine are forbidden from being used and will instead default to the current user's Documents folder if one of such locations is specified.
+**database\_location** (*String* or *NoneType*) - This dictates the directory/folder where the database used by Chloe\_Felina will be generated. If this is not specified, it will try to default to the current user's Documents folder. Please note that specific locations on the user's local machine are forbidden from being used and will instead default to the current user's Documents folder if one of such locations is specified.
 
 
 
-**database\_name** (*String*) - This will be the name of the database used by Chloe_Felina. Anything name is acceptable. If a database has already been generated for Chloe_Felina (and both **database\_location** and **database\_name** together point to it), it will get the necessary data from the pre-existing database instead of initializing a new one. By default "datumbazo" is used as the name of the database. Datumbazo is supposedly "database" in Esperanto.
+**database\_name** (*String*) - This will be the name of the database used by Chloe\_Felina. Anything name is acceptable. If a database has already been generated for Chloe\_Felina (and both **database\_location** and **database\_name** together point to it), it will get the necessary data from the pre-existing database instead of initializing a new one. By default "datumbazo" is used as the name of the database. Datumbazo is supposedly "database" in Esperanto.
 
 
 
@@ -110,11 +114,11 @@ Parameters:
 
 
 
-**crintum\_obfuscation** (*Boolean*) - If a database for Chloe_Felina already exists, it will expect that obfuscation has already been applied to the crintum\_pointer.txt and decode it during the session that Chloe_Felina is being used. Otherwise, any added entry to crintum\_pointer.txt will be obfuscated via a custom obfuscation algorithm. This is False by default. Set to True if you want a minor amount of security; however, this may result in a slower initialization of **ChloeAI** depending upon how many entries are in crintum\_pointer.txt.
+**crintum\_obfuscation** (*Boolean*) - If a database for Chloe\_Felina already exists, it will expect that obfuscation has already been applied to the crintum\_pointer.txt and decode it during the session that Chloe\_Felina is being used. Otherwise, any added entry to crintum\_pointer.txt will be obfuscated via a custom obfuscation algorithm. This is False by default. Set to True if you want a minor amount of security; however, this may result in a slower initialization of **ChloeAI** depending upon how many entries are in crintum\_pointer.txt.
 
 
 
-**chloe\_vocalization** (*Boolean*) - This is for an explicitly optional feature of Chloe_Felina. Upon successfully completing certain functions in the **ChloeAI**, a randomly chosen audio clip of Chloe Link will be played of her either trilling or meowing happily by calling the **playChloeHappy** function. This is False by default.
+**chloe\_vocalization** (*Boolean*) - This is for an explicitly optional feature of Chloe\_Felina. Upon successfully completing certain functions in the **ChloeAI**, a randomly chosen audio clip of Chloe Link will be played of her either trilling or meowing happily by calling the **playChloeHappy** function. This is False by default.
 
 
 
@@ -126,37 +130,37 @@ Parameters:
 
 
 
-**allow\_autoclear\_terms** (*Boolean*) - **ChloeAI.clearSearchQueryMemory** will be called to remove the contents of "\_terms\_searched" in the Chloe_Felina database if it exists upon initializing a pre-existing Chloe_Felina database. By default, this is False.
+**allow\_autoclear\_terms** (*Boolean*) - **ChloeAI.clearSearchQueryMemory** will be called to remove the contents of "\_terms\_searched" in the Chloe\_Felina database if it exists upon initializing a pre-existing Chloe\_Felina database. By default, this is False.
 
 
 
-**auto\_update\_database** (*Boolean*) - This runs **ChloeAI.updateCFB** upon initializing a Chloe_Felina database. By default, this is False.
+**auto\_update\_database** (*Boolean*) - This runs **ChloeAI.updateCFB** upon initializing a Chloe\_Felina database. By default, this is False. THIS IS CONSIDERED TO BE EXPERIEMENTAL.
 
 
 
-**keep\_db\_if\_no\_connection** (*Boolean*) - This requires the win32api (i.e., pywin32) module to be installed for this parameter to come into effect. If while getting data for the directory that a zip file in the database is referencing that the directory cannot be found or connection to it (i.e., the non-local drive) cannot be established, checks for that zip file are skipped and are assumed to be correct due to being unable to be verified. If this parameter is False, being unable to find the referenced directory or connect to the drive that the directory is located within will result in the zip file being deleted and its references removed from the database. By default, this is True. This parameter applies exclusively to referenced directories in the Chloe_Felina database that are not the main drive (i.e., C Drive in the vast majority of case). This parameter only pertains to **ChloeAI.updateCFB**, not **ChloeAI.\_\_init\_\_** directly.
+**keep\_db\_if\_no\_connection** (*Boolean*) - This requires the win32api (i.e., pywin32) module to be installed for this parameter to come into effect. If while getting data for the directory that a zip file in the database is referencing that the directory cannot be found or connection to it (i.e., the non-local drive) cannot be established, checks for that zip file are skipped and are assumed to be correct due to being unable to be verified. If this parameter is False, being unable to find the referenced directory or connect to the drive that the directory is located within will result in the zip file being deleted and its references removed from the database. By default, this is True. This parameter applies exclusively to referenced directories in the Chloe\_Felina database that are not the main drive (i.e., C Drive in the vast majority of case). This parameter only pertains to **ChloeAI.updateCFB**, not **ChloeAI.\_\_init\_\_** directly. THIS IS CONSIDERED TO BE EXPERIEMENTAL.
 
 
 
-**clear\_search\_update** (*Boolean*) - This will clear all data cached pertaining **ChloeAI.searchQuery** if the Chloe_Felina database has any zip files removed or the data in said zip files was changed in any way after running the main portion of **ChloeAI.updateCFB**. By default, this is False.
+**clear\_search\_update** (*Boolean*) - This will clear all data cached pertaining **ChloeAI.searchQuery** if the Chloe\_Felina database has any zip files removed or the data in said zip files was changed in any way after running the main portion of **ChloeAI.updateCFB**. By default, this is False. THIS IS CONSIDERED TO BE EXPERIEMENTAL.
 
 
 
-**updateCFB\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe_Felina performing slower than it would otherwise. By default, this is False. This does not pertain to any processes that happen within **ChloeAI.\_\_init\_\_** directly, only **ChloeAI.updateCFB**.
+**updateCFB\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False. This does not pertain to any processes that happen within **ChloeAI.\_\_init\_\_** directly, only **ChloeAI.updateCFB**. THIS IS CONSIDERED TO BE EXPERIEMENTAL.
 
 
 
-**corrupted\_zip\_check** (*Boolean*) - A check for each zip file in the Chloe_Felina database will be conducted to see if any are corrupted and remove them from reference and the database if so. By default, this is True. It is wise to set this as False if you want to save the time it takes for **ChloeAI** to initialize.
+**corrupted\_zip\_check** (*Boolean*) - A check for each zip file in the Chloe\_Felina database will be conducted to see if any are corrupted and remove them from reference and the database if so. By default, this is True. It is wise to set this as False if you want to save the time it takes for **ChloeAI** to initialize.
 
 
 
 
 
-**ChloeAI.updateCFB**
+**ChloeAI.updateCFB (EXPERIMENTAL)**
 
 
 
-Purpose: This dynamically checks and updates all zip files stored in the Chloe_Felina database against the data they reference to determine if things need to be added and/or removed and/or if a directory being referenced no longer exists meaning that a zip file and related data are deleted. This is to ensure that ChloeAI.searchQuery and ChloeAI.findAllDuplicates do not produce redundant or inaccurate results or point to files/entities that no longer exist or have had their contents modified. As of right now, it can only add newly found data and remove redundant data. The portion of the algorithm governing updating zip files if the referenced data has been modified/updated has been removed due to being incomplete.
+Purpose: This dynamically checks and updates all zip files stored in the Chloe\_Felina database against the data they reference to determine if things need to be added and/or removed and/or if a directory being referenced no longer exists meaning that a zip file and related data are deleted. This is to ensure that ChloeAI.searchQuery and ChloeAI.findAllDuplicates do not produce redundant or inaccurate results or point to files/entities that no longer exist or have had their contents modified. As of right now, it can only add newly found data and remove redundant data. The portion of the algorithm governing updating zip files if the referenced data has been modified/updated has been removed due to having unresolvable logic errors and resulted in redundant behavior.
 
 
 
@@ -164,15 +168,15 @@ Parameters:
 
 
 
-**keep\_db\_if\_no\_connection** (*Boolean*) - This requires the win32api (i.e., pywin32) module to be installed for this parameter to come into effect. If while getting data for the directory that a zip file in the database is referencing that the directory cannot be found or connection to it (i.e., the non-local drive) cannot be established, checks for that zip file are skipped and are assumed to be correct due to being unable to be verified. If this parameter is False, being unable to find the referenced directory or connect to the drive that the directory is located within will result in the zip file being deleted and its references removed from the database. By default, this is True. This parameter applies exclusively to referenced directories in the Chloe_Felina database that are not the main drive (i.e., C Drive in the vast majority of case).
+**keep\_db\_if\_no\_connection** (*Boolean*) - This requires the win32api (i.e., pywin32) module to be installed for this parameter to come into effect. If while getting data for the directory that a zip file in the database is referencing that the directory cannot be found or connection to it (i.e., the non-local drive) cannot be established, checks for that zip file are skipped and are assumed to be correct due to being unable to be verified. If this parameter is False, being unable to find the referenced directory or connect to the drive that the directory is located within will result in the zip file being deleted and its references removed from the database. By default, this is True. This parameter applies exclusively to referenced directories in the Chloe\_Felina database that are not the main drive (i.e., C Drive in the vast majority of case).
 
 
 
-**clear\_search\_update** (*Boolean*) - This will clear all data cached pertaining **ChloeAI.searchQuery** if the Chloe_Felina database has any zip files removed or the data in said zip files was changed in any way during the execution of this function. By default, this is False.
+**clear\_search\_update** (*Boolean*) - This will clear all data cached pertaining **ChloeAI.searchQuery** if the Chloe\_Felina database has any zip files removed or the data in said zip files was changed in any way during the execution of this function. By default, this is False.
 
 
 
-**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe_Felina performing slower than it would otherwise. By default, this is False.
+**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False.
 
 
 
@@ -190,7 +194,7 @@ Parameters:
 
 
 
-**top\_directory\_path** (*String*) - This is the specified full path to the directory the user wants Chloe_Felina to start with getting data from and will get data from all nested folders/directories as well. An invalid explicit path will result in nothing happening.
+**top\_directory\_path** (*String*) - This is the specified full path to the directory the user wants Chloe\_Felina to start with getting data from and will get data from all nested folders/directories as well. An invalid explicit path will result in nothing happening.
 
 
 
@@ -198,7 +202,7 @@ Parameters:
 
 
 
-**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe_Felina performing slower than it would otherwise. By default, this is False.
+**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False.
 
 
 
@@ -216,15 +220,15 @@ Parameters:
 
 
 
-**reference\_directory** (*String*) - This is the specified full path to the directory the user wants Chloe_Felina to get data from. An invalid explicit path will result in nothing happening.
+**reference\_directory** (*String*) - This is the specified full path to the directory the user wants Chloe\_Felina to get data from. An invalid explicit path will result in nothing happening.
 
 
 
-**clear\_terms\_searched** (*Boolean*) - This allows the automatic removal of items in the "\_terms\_searched" folder in the Chloe_Felina database if said folder exists if a new zip file is successfully added to the active Chloe_Felina database by calling **ChloeAI.clearSearchMemory**. By default, this is True.
+**clear\_terms\_searched** (*Boolean*) - This allows the automatic removal of items in the "\_terms\_searched" folder in the Chloe\_Felina database if said folder exists if a new zip file is successfully added to the active Chloe\_Felina database by calling **ChloeAI.clearSearchMemory**. By default, this is True.
 
 
 
-**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe_Felina performing slower than it would otherwise. By default, this is False.
+**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False.
 
 
 
@@ -234,7 +238,7 @@ Parameters:
 
 
 
-Purpose: This is dynamic term searching system that scans the database for matches to an inputted term or phrase and can output the results as an organized Excel, text, or CSV file and/or return a tuple. Search results by default are saved for future searches for faster results as well as short-cutting the need to check the entirety of the database. For example, if "plagioclase" was already searched and the user inputs "plagioclase feldspar" into **ChloeAI.searchQuery**, only the saved results for "plagioclase" will be checked for any instance of "plagioclase feldspar" existing within said search results instead of the whole database. The only downside of this system is that there is no association between plural and singular versions of terms. So, "station" and "stations" are not considered to be the same thing by the system. This downside is only present due to allowing for any specified strings of characters being allowed to be searched for. So, having code in place to connect the search results of "station" with "stations" would be unnecessary. In addition, using the **entity\_names\_only** parameter, it can check only file names instead if one is only looking for a file of a specific name instead of a checking the name and its contents.
+Purpose: This is dynamic term searching system that scans the database for matches to an inputted term or phrase and can output the results as an organized Excel, text, or CSV file and/or return a tuple. Search results by default are saved for future searches for faster results as well as shortcutting the need to check the entirety of the database. For example, if "plagioclase" was already searched and the user inputs "plagioclase feldspar" into **ChloeAI.searchQuery**, only the saved results for "plagioclase" will be checked for any instance of "plagioclase feldspar" existing within said search results instead of the whole database. The only downside of this system is that there is no association between plural and singular versions of terms. So, "station" and "stations" are not considered to be the same thing by the system. This downside is only present due to allowing for any specified strings of characters being allowed to be searched for. So, having code in place to connect the search results of "station" with "stations" would be unnecessary. In addition, using the **entity\_names\_only** parameter, it can check only file names instead if one is only looking for a file of a specific name instead of a checking the name and its contents.
 
 
 
@@ -246,7 +250,7 @@ Parameters:
 
 
 
-**check\_type** (*String* or *Tuple* or *List* or *Set*) - This parameter results in slightly different behavior depending upon if a string is inputted or a tuple/list/set is given. If a string is given, it expects "all"/"any"/"every" to check all entity types for the existence of **entry\_string**. If "doc", "pdf", "txt", "shp", "img", "gdb", "alia" is given, only the specified file type of Word Document, PDF, text file, shapefile, image files (i.e., TIFF/TIF, PNG, JPEG/JPG, JPEG 2000, DIB, PCX, TGA, XBM, GIF and WebP), file geodatabase, or the name only of other files, respectively, will be checked. If a tuple/list/set is inputted instead, it will expect a combination of the mentioned types to be checked for the presence of **entry\_string**. By default, the string is "any".
+**check\_type** (*String* or *Tuple* or *List* or *Set*) - This parameter results in slightly different behavior depending upon if a string is inputted or a tuple/list/set is given. If a string is given, it expects "all"/"any"/"every" to check all entity types for the existence of **entry\_string**. If "doc", "pdf", "txt", "shp", "img", "gdb", "alia" is given, only the specified file type of Word Document, PDF, text file, log file, shapefile, image files (i.e., TIFF/TIF, PNG, JPEG/JPG, JPEG 2000, DIB, PCX, TGA, XBM, GIF, WebP, et cetera), file geodatabase, or the name only of other files, respectively, will be checked. If a tuple/list/set is inputted instead, it will expect a combination of the mentioned types to be checked for the presence of **entry\_string**. By default, the string is "any".
 
 
 
@@ -382,7 +386,7 @@ qubibyte/quebibyte/qubibytes/quebibytes/QiB | 1 QiB is equivalent to 1,267,650,6
 
 \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
 
-Note: Not including a digital unit size will default to the assumption that the numeric value is in bytes and any non-whole number values will be truncated. Capitalization only matters for abbreviated versions of values such as GiB or Kb. The capitalization for "kilo" (i.e., "k") is the only exception as there is no SI unit prefix that uses "K". Technically, Kelvin uses "K"; however, since temperature is completely irrelevant, "k" or "K" is acceptable for "kilo".
+Note: Not including a digital unit size will default to the assumption that the numeric value is in bytes and any non-whole number values will be truncated. Capitalization only matters for abbreviated versions of values such as GiB or Kb. The capitalization for "kilo" (i.e., "k") is the only exception as there is no SI unit prefix that uses "K". Technically, Kelvin uses "K"; however, since temperature is completely irrelevant, "k" or "K" is acceptable for "kilo-" prefixes.
 
 
 
@@ -400,7 +404,7 @@ If you understand how SQL works, the same logic applies here with the following 
 
 * As with the given example, you do not need to type out the same query as: num >= 100 KiB AND num < 1 GB OR num > 48 AND num <= 198 kb.
 * Using "()" is not supported unlike SQL.
-* "Under the hood", "100 KiB", "1 GB", and 198 kb are all converted into what the values would be in bytes.
+* Behind the scenes, "100 KiB", "1 GB", and 198 kb are all converted into what the values would be in bytes.
 * Queries that will result in a logic error such as specifying the file/entity must be less than 1,000 bytes and greater than 10,000 bytes will not be processed and will be retreated as an erroneous query.
 * Numbers can be followed by a digital unit size.
 
@@ -432,11 +436,11 @@ If you understand how SQL works, the same logic applies here with the following 
 
 
 
-**save\_to\_file** (*Boolean*) - This allows saving the results for files with instances of entry\_string to an organized output file that can be an Excel, CSV, or delineated text file. By default, this is False.
+**save\_to\_file** (*Boolean*) - This allows saving the results for files with instances of entry\_string to an organized output file that can be an Excel, CSV, or delineated text/log file depending upon **output\_file\_type**. By default, this is False.
 
 
 
-**output\_file\_type** (*String*) - This parameter only comes into effect if **save\_to\_file** is True. This specifies the file type that the results will be saved to. "xlsx"/"excel" will result in an Excel file; "txt"/"text" will result in a delineated text file; and "csv" will result in a CSV file. If an invalid string is given, it will default to being "excel". By default, it is set as "excel" for an Excel file.
+**output\_file\_type** (*String*) - This parameter only comes into effect if **save\_to\_file** is True. This specifies the file type that the results will be saved to. "xlsx"/"excel" will result in an Excel file; "txt"/"text" will result in a delineated text file; "log" will result in a delineated log file; and "csv" will result in a CSV file. If an invalid string is given, it will default to being "excel". By default, it is set as "excel" for an Excel file.
 
 
 
@@ -464,15 +468,15 @@ If you understand how SQL works, the same logic applies here with the following 
 
 
 
-**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe_Felina performing slower than it would otherwise. By default, this is False.
+**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False.
 
 
 
-**force\_file\_generation** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If, for whatever reason, Chloe_Felina cannot remove the file it is supposed to be overwriting as well as there already being files of a different output format unable to be used because they already exist at the **output\_location**, a new output file will be generated instead of overwriting the pre-existing one appending a random string of 8 characters to the end of the name. If False and no alternative output file format can be used, no output file will be generated.
+**force\_file\_generation** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If, for whatever reason, Chloe\_Felina cannot remove the file it is supposed to be ovewritting as well as there already being files of a different output format unable to be used because they already exist at the **output\_location**, a new output file will be generated instead of overwritting the pre-existing one appending a random string of 8 characters to the end of the name. If False and no alternative output file format can be used, no output file will be generated.
 
 
 
-**input\_to\_continue** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If a different file format is used due to being unable to overwrite a pre-existing file for whatever reason, The user will be prompted to hit ENTER/RETURN on one's keyboard in order to allow Chloe_Felina to continue its execution. This is to allow the user to explicitly know that an alternative output file had be generated instead of the designated one. By default, this is False.
+**input\_to\_continue** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If a different file format is used due to being unable to overwrite a pre-existing file for whatever reason, The user will be prompted to hit ENTER/RETURN on one's keyboard in order to allow Chloe\_Felina to continue its execution. This is to allow the user to explicitly know that an alternative output file had be generated instead of the designated one. By default, this is False.
 
 
 
@@ -504,7 +508,7 @@ N/A
 
 
 
-Purpose: This checks the Chloe_Felina database for any items that are duplicates (or potential duplicates) of each other with the option to output the findings as a returned tuple and/or an organized Excel, CSV, or text file. This helps the user see which files are potentially redundant.
+Purpose: This checks the Chloe\_Felina database for any items that are duplicates (or potential duplicates) of each other with the option to output the findings as a returned tuple and/or an organized Excel, CSV, log, or text file. This helps the user see which files are potentially redundant.
 
 
 
@@ -512,19 +516,19 @@ Parameters:
 
 
 
-**include\_other\_entities** (*Boolean*) - This parameter does a baseline process of attempting to find duplicates among file/entity types not covered as of yet for thorough data extraction. These are anything listed in a text file called "alia\_dosieroj" within the zip files in the Chloe_Felina database that reference directories. Contextually and likely, not all zip files will contain this text file. By default, this is False.
+**include\_other\_entities** (*Boolean*) - This parameter does a baseline process of attempting to find duplicates among file/entity types not covered as of yet for thorough data extraction. These are anything listed in a text file called "alia\_dosieroj" within the zip files in the Chloe\_Felina database that reference directories. Contextually and likely, not all zip files will contain this text file. By default, this is False.
 
 
 
-**return\_tuple** (*Boolean*) - This allows the returning of a nested tuple of items in the Chloe_Felina database found to be (potential) duplicates of each other where items within a given sub-tuple within the tuple are all considered to be duplicates of each other. By default, this is False.
+**return\_tuple** (*Boolean*) - This allows the returning of a nested tuple of items in the Chloe\_Felina database found to be (potential) duplicates of each other where items within a given sub-tuple within the tuple are all considered to be duplicates of each other. By default, this is False.
 
 
 
-**save\_to\_file** (*Boolean*) - This outputs the found (potential) duplicates into an organized Excel, CSV, or text file. If no duplicates were found, a file will not be generated. By default, this is False.
+**save\_to\_file** (*Boolean*) - This outputs the found (potential) duplicates into an organized Excel, CSV, or delineated text/log file depending upon **output\_file\_type**. If no duplicates were found, a file will not be generated. By default, this is False.
 
 
 
-**output\_file\_type** (*String*) - This parameter only comes into effect if **save\_to\_file** is True. This specifies the file type that the results will be saved to. "xlsx"/"excel" will result in an Excel file; "txt"/"text" will result in a delineated text file; and "csv" will result in a CSV file. If an invalid string is given, it will default to being "excel". By default, it is set as "excel" for an Excel file.
+**output\_file\_type** (*String*) - This parameter only comes into effect if **save\_to\_file** is True. This specifies the file type that the results will be saved to. "xlsx"/"excel" will result in an Excel file; "txt"/"text" will result in a delineated text file; "log" will result in a delineated log file; and "csv" will result in a CSV file. If an invalid string is given, it will default to being "excel". By default, it is set as "excel" for an Excel file.
 
 
 
@@ -552,15 +556,15 @@ Parameters:
 
 
 
-**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe_Felina performing slower than it would otherwise. By default, this is False.
+**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False.
 
 
 
-**force\_file\_generation** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If, for whatever reason, Chloe_Felina cannot remove the file it is supposed to be overwriting as well as there already being files of a different output format unable to be used because they already exist at the **output\_location**, a new output file will be generated instead of overwriting the pre-existing one appending a random string of 8 characters to the end of the name. If False and no alternative output file format can be used, no output file will be generated.
+**force\_file\_generation** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If, for whatever reason, Chloe\_Felina cannot remove the file it is supposed to be ovewritting as well as there already being files of a different output format unable to be used because they already exist at the **output\_location**, a new output file will be generated instead of overwritting the pre-existing one appending a random string of 8 characters to the end of the name. If False and no alternative output file format can be used, no output file will be generated.
 
 
 
-**input\_to\_continue** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If a different file format is used due to being unable to overwrite a pre-existing file for whatever reason, The user will be prompted to hit ENTER/RETURN on one's keyboard in order to allow Chloe_Felina to continue its execution. This is to allow the user to explicitly know that an alternative output file had be generated instead of the designated one. By default, this is False.
+**input\_to\_continue** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If a different file format is used due to being unable to overwrite a pre-existing file for whatever reason, The user will be prompted to hit ENTER/RETURN on one's keyboard in order to allow Chloe\_Felina to continue its execution. This is to allow the user to explicitly know that an alternative output file had be generated instead of the designated one. By default, this is False.
 
 
 
@@ -580,7 +584,7 @@ Purpose: This outputs the total size of the files/entities that are being refere
 
 
 
-**check\_type** (*String* or *Tuple* or *List* or *Set*) - This parameter results in slightly different behavior depending upon if a string is inputted or a tuple/list/set is given. If a string is given, it expects "all"/"any"/"every" to check all entity types for the existence of **entry\_string**. If "doc", "pdf", "txt", "bin", "shp", "img", "gdb", "alia" is given, only the specified file type of Word Document, PDF, text file, binary file, shapefile, image files (i.e., TIFF/TIF, PNG, JPEG/JPG, JPEG 2000, DIB, PCX, TGA, XBM, GIF, and WebP), file geodatabase, or the name only of other files, respectively, will be checked. If a tuple/list/set is inputted instead, it will expect a combination of the mentioned types to be checked. By default, the string is "any".
+**check\_type** (*String* or *Tuple* or *List* or *Set*) - This parameter results in slightly different behavior depending upon if a string is inputted or a tuple/list/set is given. If a string is given, it expects "all"/"any"/"every" to check all entity types for the existence of **entry\_string**. If "doc", "pdf", "txt", "bin", "shp", "img", "gdb", "alia" is given, only the specified file type of Word Document, PDF, text file, log file, binary file, shapefile, image files (i.e., TIFF/TIF, PNG, JPEG/JPG, JPEG 2000, DIB, PCX, TGA, XBM, GIF, WebP, et cetera), file geodatabase, or the name only of other files, respectively, will be checked. If a tuple/list/set is inputted instead, it will expect a combination of the mentioned types to be checked. By default, the string is "any".
 
 
 
@@ -776,7 +780,7 @@ byte/bytes/B (Technically, unused, since anything other than the proceeding will
 
 
 
-**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe_Felina performing slower than it would otherwise. By default, this is False.
+**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False.
 
 
 
@@ -792,7 +796,7 @@ Purpose: This simply outputs an integer value of the number of items with refere
 
 
 
-**check\_type** (*String* or *Tuple* or *List* or *Set*) - This parameter results in slightly different behavior depending upon if a string is inputted or a tuple/list/set is given. If a string is given, it expects "all"/"any"/"every" to check all entity types for the existence of **entry\_string**. If "doc", "pdf", "txt", "bin", "shp", "img", "gdb", "alia" is given, only the specified file type of Word Document, PDF, text file, binary file, shapefile, image files (i.e., TIFF/TIF, PNG, JPEG/JPG, JPEG 2000, DIB, PCX, TGA, XBM, GIF, and WebP), file geodatabase, or the name only of other files, respectively, will be checked. If a tuple/list/set is inputted instead, it will expect a combination of the mentioned types to be checked. By default, the string is "any".
+**check\_type** (*String* or *Tuple* or *List* or *Set*) - This parameter results in slightly different behavior depending upon if a string is inputted or a tuple/list/set is given. If a string is given, it expects "all"/"any"/"every" to check all entity types for the existence of **entry\_string**. If "doc", "pdf", "txt", "bin", "shp", "img", "gdb", "alia" is given, only the specified file type of Word Document, PDF, text file, log file, binary file, shapefile, image files (i.e., TIFF/TIF, PNG, JPEG/JPG, JPEG 2000, DIB, PCX, TGA, XBM, GIF, WebP, et cetera), file geodatabase, or the name only of other files, respectively, will be checked. If a tuple/list/set is inputted instead, it will expect a combination of the mentioned types to be checked. By default, the string is "any".
 
 
 
@@ -804,5 +808,5 @@ Purpose: This simply outputs an integer value of the number of items with refere
 
 
 
-**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe_Felina performing slower than it would otherwise. By default, this is False.
+**terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False.
 
