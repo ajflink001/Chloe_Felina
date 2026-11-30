@@ -118,23 +118,6 @@ def getBaselineMetadata(item_path : str) -> tuple[str] | None:
 
     return tuple(baseline_metadata)
 
-def determineEntityType(entity_path : str) -> str | None:
-
-    if not exists(entity_path):
-        return None
-
-    if entity_path.lower().endswith('.gdb') and isdir(entity_path):
-        return 'GDB'
-    elif entity_path.lower().endswith('.shp'):
-        return 'SHP'
-    elif entity_path.lower().endswith('.txt'):
-        return 'TXT'
-    elif entity_path.lower().endswith('.pdf'):
-        return 'PDF'
-    elif entity_path[entity_path.rfind(".")+1:].lower() in ('jpg','jpeg','png','tif','tiff','webp','bmp','dib','icns','ico','jp2','j2k','jpx','pcx','tga','xbm'):
-        return 'IMG'
-    else:
-        return None
 
 def genDuplicateFinderResultFile(found_duplicates : tuple[str], output_type : str, output_location : str, output_name : str, csv_field_size_limit : int, csv_delimiter : str, overwriteOutput : bool, valid_image_types : set, force_file_generation : bool, input_to_continue : bool, grace_timer : int) -> None:
 
@@ -156,6 +139,8 @@ def genDuplicateFinderResultFile(found_duplicates : tuple[str], output_type : st
         output_suffix = '_cf_duplicate_findings.xlsx'
     elif output_type == 'csv':
         output_suffix = '_cf_duplicate_findings.csv'
+    elif output_type == 'log':
+        output_suffix = '_cf_duplicate_findings.log'
     else:
         output_suffix = '_cf_duplicate_findings.txt'
 
@@ -184,21 +169,26 @@ def genDuplicateFinderResultFile(found_duplicates : tuple[str], output_type : st
                 if not removal_successful:
                     if output_path.endswith('.xlsx'):
                         if exists((output_path := "%s.csv" % output_path[:output_path.rfind('.')])):
-                            if exists((output_path := "%s.txt" % (output_path[:output_path.rfind('.')]))):
-                                if not force_file_generation:
-                                    print("Failed to generate output file for findings on duplicates!")
-                                    if input_to_continue:
-                                        input("Press ENTER/RETURN to end execution: ")
-                                    return None
+                            if exists((output_path := "%s.log" % (output_path[:output_path.rfind('.')]))):
+                                if exists((output_path := "%s.txt" % (output_path[:output_path.rfind('.')]))):
+                                    if not force_file_generation:
+                                        print("Failed to generate output file for findings on duplicates!")
+                                        if input_to_continue:
+                                            input("Press ENTER/RETURN to end execution: ")
+                                        return None
+                                    else:
+                                        new_output_path = output_path[:]
+                                        while True:
+                                            if not exists((new_output_path := "%s_%s.xlsx" % (output_path[:output_path.rfind(".")],randstr()))):
+                                                break
+                                        output_path = new_output_path[:]
+                                        del new_output_path
                                 else:
-                                    new_output_path = output_path[:]
-                                    while True:
-                                        if not exists((new_output_path := "%s_%s.xlsx" % (output_path[:output_path.rfind(".")],randstr()))):
-                                            break
-                                    output_path = new_output_path[:]
-                                    del new_output_path
+                                    print(f"Output file format changed to TXT: {output_path}")
+                                    if input_to_continue:
+                                        input("Press ENTER/RETURN to continue execution: ")
                             else:
-                                print(f"Output file format changed to TXT: {output_path}")
+                                print(f"Output file format changed to LOG: {output_path}")
                                 if input_to_continue:
                                     input("Press ENTER/RETURN to continue execution: ")
                         else:
@@ -207,21 +197,54 @@ def genDuplicateFinderResultFile(found_duplicates : tuple[str], output_type : st
                                 input("Press ENTER/RETURN to continue execution: ")
                     elif output_path.endswith(".csv"):
                         if exists((output_path := "%s.xlsx" % output_path[:output_path.rfind('.')])):
-                            if exists((output_path := "%s.txt" % (output_path[:output_path.rfind('.')]))):
-                                if not force_file_generation:
-                                    print("Failed to generate output file for findings on duplicates!")
-                                    if input_to_continue:
-                                        input("Press ENTER/RETURN to end execution: ")
-                                    return None
+                            if exists((output_path := "%s.log" % (output_path[:output_path.rfind('.')]))):
+                                if exists((output_path := "%s.txt" % (output_path[:output_path.rfind('.')]))):
+                                    if not force_file_generation:
+                                        print("Failed to generate output file for findings on duplicates!")
+                                        if input_to_continue:
+                                            input("Press ENTER/RETURN to end execution: ")
+                                        return None
+                                    else:
+                                        new_output_path = output_path[:]
+                                        while True:
+                                            if not exists((new_output_path := "%s_%s.csv" % (output_path[:output_path.rfind(".")],randstr()))):
+                                                break
+                                        output_path = new_output_path[:]
+                                        del new_output_path
                                 else:
-                                    new_output_path = output_path[:]
-                                    while True:
-                                        if not exists((new_output_path := "%s_%s.csv" % (output_path[:output_path.rfind(".")],randstr()))):
-                                            break
-                                    output_path = new_output_path[:]
-                                    del new_output_path
+                                    print(f"Output file format changed to TXT: {output_path}")
+                                    if input_to_continue:
+                                        input("Press ENTER/RETURN to continue execution: ")
                             else:
-                                print(f"Output file format changed to TXT: {output_path}")
+                                print(f"Output file format changed to LOG: {output_path}")
+                                if input_to_continue:
+                                    input("Press ENTER/RETURN to continue execution: ")
+                        else:
+                            print(f"Output file format changed to XLSX: {output_path}")
+                            if input_to_continue:
+                                input("Press ENTER/RETURN to continue execution: ")
+                    elif output_path.endswith('.log'):
+                        if exists((output_path := "%s.xlsx" % output_path[:output_path.rfind('.')])):
+                            if exists((output_path := "%s.csv" % (output_path[:output_path.rfind('.')]))):
+                                if exists((output_path := "%s.txt" % (output_path[:output_path.rfind('.')]))):
+                                    if not force_file_generation:
+                                        print("Failed to generate output file for findings on duplicates!")
+                                        if input_to_continue:
+                                            input("Press ENTER/RETURN to end execution: ")
+                                        return None
+                                    else:
+                                        new_output_path = output_path[:]
+                                        while True:
+                                            if not exists((new_output_path := "%s_%s.log" % (output_path[:output_path.rfind(".")],randstr()))):
+                                                break
+                                        output_path = new_output_path[:]
+                                        del new_output_path
+                                else:
+                                    print(f"Output file format changed to LOG: {output_path}")
+                                    if input_to_continue:
+                                        input("Press ENTER/RETURN to continue execution: ")
+                            else:
+                                print(f"Output file format changed to CSV: {output_path}")
                                 if input_to_continue:
                                     input("Press ENTER/RETURN to continue execution: ")
                         else:
@@ -231,18 +254,23 @@ def genDuplicateFinderResultFile(found_duplicates : tuple[str], output_type : st
                     else:
                         if exists((output_path := "%s.xlsx" % output_path[:output_path.rfind('.')])):
                             if exists((output_path := "%s.csv" % (output_path[:output_path.rfind('.')]))):
-                                if not force_file_generation:
-                                    print("Failed to generate output file for findings on duplicates!")
-                                    if input_to_continue:
-                                        input("Press ENTER/RETURN to end execution: ")
-                                    return None
+                                if exists((output_path := "%s.log" % (output_path[:output_path.rfind('.')]))):
+                                    if not force_file_generation:
+                                        print("Failed to generate output file for findings on duplicates!")
+                                        if input_to_continue:
+                                            input("Press ENTER/RETURN to end execution: ")
+                                        return None
+                                    else:
+                                        new_output_path = output_path[:]
+                                        while True:
+                                            if not exists((new_output_path := "%s_%s.txt" % (output_path[:output_path.rfind(".")],randstr()))):
+                                                break
+                                        output_path = new_output_path[:]
+                                        del new_output_path
                                 else:
-                                    new_output_path = output_path[:]
-                                    while True:
-                                        if not exists((new_output_path := "%s_%s.txt" % (output_path[:output_path.rfind(".")],randstr()))):
-                                            break
-                                    output_path = new_output_path[:]
-                                    del new_output_path
+                                    print(f"Output file format changed to LOG: {output_path}")
+                                    if input_to_continue:
+                                        input("Press ENTER/RETURN to continue execution: ")
                             else:
                                 print(f"Output file format changed to CSV: {output_path}")
                                 if input_to_continue:
@@ -282,6 +310,13 @@ def genDuplicateFinderResultFile(found_duplicates : tuple[str], output_type : st
                         else:
                             organized_files['txt'] = [tuple(sorted([item for item in found_duplicates[n]]))]
                             counter['txt'] = len(organized_files['txt'][0])
+                    case 'log':
+                        if 'log' in organized_files.keys():
+                            organized_files['log'].append(tuple(sorted([item for item in found_duplicates[n]])))
+                            counter['log'] += len(organized_files['log'][-1])
+                        else:
+                            organized_files['log'] = [tuple(sorted([item for item in found_duplicates[n]]))]
+                            counter['log'] = len(organized_files['log'][0])
                     case 'bin':
                         if 'bin' in organized_files.keys():
                             organized_files['bin'].append(tuple(sorted([item for item in found_duplicates[n]])))
@@ -331,7 +366,7 @@ def genDuplicateFinderResultFile(found_duplicates : tuple[str], output_type : st
                         else:
                             organized_files['alia'] = [tuple(sorted([item for item in found_duplicates[n]]))]
                             counter['alia'] = len(organized_files['alia'][0])
-        suffix_association = {'gdb' : 'File Geodatabases', 'img' : 'Images', 'pdf' : 'PDFs', 'shp' : 'ShapeFiles', 'txt' : 'Text Files', 'bin' : "Binary Files", 'doc' : 'Word Documents', 'alia' : 'Questionable'}
+        suffix_association = {'gdb' : 'File Geodatabases', 'img' : 'Images', 'pdf' : 'PDFs', 'shp' : 'ShapeFiles', 'txt' : 'Text Files', 'log' : 'Log Files', 'bin' : "Binary Files", 'doc' : 'Word Documents', 'alia' : 'Questionable'}
         upper_letters = tuple(ascii_uppercase)
         for entity_type in tuple(counter.keys()):
             if counter[entity_type] <= 26:
@@ -474,7 +509,7 @@ def genDuplicateFinderResultFile(found_duplicates : tuple[str], output_type : st
                 for entity_key in organized_files.keys():
                     for grouping in organized_files[entity_key]:
                         csv_writer.writerow(grouping)
-        else:
+        elif output_path.endswith('.txt'):
             for n in range(len(found_duplicates)):
                 if not '.' in found_duplicates[n][0]:
                     if not 'alia' in organized_files.keys():
@@ -529,7 +564,66 @@ def genDuplicateFinderResultFile(found_duplicates : tuple[str], output_type : st
                 for entity_key in organized_files.keys():
                     for grouping in organized_files[entity_key]:
                         tf.write("\n%s" % ("|".join(grouping)))
-
+        else:
+            for n in range(len(found_duplicates)):
+                if not '.' in found_duplicates[n][0]:
+                    if not 'alia' in organized_files.keys():
+                        organized_files['alia'] = tuple(sorted([item for item in found_duplicates[n]]))
+                    else:
+                        organized_files['alia'].append(tuple(sorted([item for item in found_duplicates[n]])))
+                else:
+                    match (extension := found_duplicates[n][0][found_duplicates[n][0].rfind(".")+1:].lower()):
+                        case 'txt':
+                            if not 'txt' in organized_files.keys():
+                                organized_files['txt'] = [tuple(sorted([item for item in found_duplicates[n]]))]
+                            else:
+                                organized_files['txt'].append(tuple(sorted([item for item in found_duplicates[n]])))
+                        case 'log':
+                            if not 'log' in organized_files.keys():
+                                organized_files['log'] = [tuple(sorted([item for item in found_duplicates[n]]))]
+                            else:
+                                organized_files['log'].append(tuple(sorted([item for item in found_duplicates[n]])))
+                        case 'bin':
+                            if not 'bin' in organized_files.keys():
+                                organized_files['bin'] = [tuple(sorted([item for item in found_duplicates[n]]))]
+                            else:
+                                organized_files['bin'].append(tuple(sorted([item for item in found_duplicates[n]])))
+                        case 'pdf':
+                            if not 'pdf' in organized_files.keys():
+                                organized_files['pdf'] = [tuple(sorted([item for item in found_duplicates[n]]))]
+                            else:
+                                organized_files['pdf'].append(tuple(sorted([item for item in found_duplicates[n]])))
+                        case 'shp':
+                            if not 'shp' in organized_files.keys():
+                                organized_files['shp'] = [tuple(sorted([item for item in found_duplicates[n]]))]
+                            else:
+                                organized_files['shp'].append(tuple(sorted([item for item in found_duplicates[n]])))
+                        case 'gdb':
+                            if not 'gdb' in organized_files.keys():
+                                organized_files['gdb'] = [tuple(sorted([item for item in found_duplicates[n]]))]
+                            else:
+                                organized_files['gdb'].append(tuple(sorted([item for item in found_duplicates[n]])))
+                        case 'docx':
+                            if not 'doc' in organized_files.keys():
+                                organized_files['doc'] = [tuple(sorted([item for item in found_duplicates[n]]))]
+                            else:
+                                organized_files['doc'].append(tuple(sorted([item for item in found_duplicates[n]])))
+                        case _:
+                            if extension in valid_image_types:
+                                if not 'img' in organized_files.keys():
+                                    organized_files['img'] = [tuple(sorted([item for item in found_duplicates[n]]))]
+                                else:
+                                    organized_files['img'].append(tuple(sorted([item for item in found_duplicates[n]])))
+                            elif not 'alia' in organized_files.keys():
+                                organized_files['alia'] = [tuple(sorted([item for item in found_duplicates[n]]))]
+                            else:
+                                organized_files['alia'].append(tuple(sorted([item for item in found_duplicates[n]])))
+            output_path = f'{output_path[:output_path.rfind(".")]}.log'
+            with open(output_path,'w',encoding='utf-8') as tf:
+                tf.write("Explicit Paths to Potenial Matching Duplicates")
+                for entity_key in organized_files.keys():
+                    for grouping in organized_files[entity_key]:
+                        tf.write("\n%s" % ("|".join(grouping)))
     return None
 
 def genSearchQueryResultFile(found_matches : tuple[str], output_file_type : str, output_location : str, output_name : str, csv_field_size_limit : int, csv_delimiter : str, overwriteOutput : bool, valid_image_types : set, force_file_generation : bool, input_to_continue : bool, grace_timer : int) -> None:
@@ -552,6 +646,8 @@ def genSearchQueryResultFile(found_matches : tuple[str], output_file_type : str,
         output_suffix = '.xlsx'
     elif output_file_type == 'csv':
         output_suffix = '.csv'
+    elif output_file_type == 'log':
+        output_suffix = '.log'
     else:
         output_suffix = '.txt'
 
@@ -580,21 +676,26 @@ def genSearchQueryResultFile(found_matches : tuple[str], output_file_type : str,
                 if not removal_successful:
                     if output_path.endswith('.xlsx'):
                         if exists((output_path := "%s.csv" % output_path[:output_path.rfind('.')])):
-                            if exists((output_path := "%s.txt" % (output_path[:output_path.rfind('.')]))):
-                                if not force_file_generation:
-                                    print("Failed to generate output file for finding matching term(s)!")
-                                    if input_to_continue:
-                                        input("Press ENTER/RETURN to end execution: ")
-                                    return None
+                            if exists((output_path := "%s.log" % (output_path[:output_path.rfind('.')]))):
+                                if exists((output_path := "%s.txt" % (output_path[:output_path.rfind('.')]))):
+                                    if not force_file_generation:
+                                        print("Failed to generate output file for finding matching term(s)!")
+                                        if input_to_continue:
+                                            input("Press ENTER/RETURN to end execution: ")
+                                        return None
+                                    else:
+                                        new_output_path = output_path[:]
+                                        while True:
+                                            if not exists((new_output_path := "%s_%s.xlsx" % (output_path[:output_path.rfind(".")],randstr()))):
+                                                break
+                                        output_path = new_output_path[:]
+                                        del new_output_path
                                 else:
-                                    new_output_path = output_path[:]
-                                    while True:
-                                        if not exists((new_output_path := "%s_%s.xlsx" % (output_path[:output_path.rfind(".")],randstr()))):
-                                            break
-                                    output_path = new_output_path[:]
-                                    del new_output_path
+                                    print(f"Output file format changed to TXT: {output_path}")
+                                    if input_to_continue:
+                                        input("Press ENTER/RETURN to continue execution: ")
                             else:
-                                print(f"Output file format changed to TXT: {output_path}")
+                                print(f"Output file format changed to LOG: {output_path}")
                                 if input_to_continue:
                                     input("Press ENTER/RETURN to continue execution: ")
                         else:
@@ -603,21 +704,54 @@ def genSearchQueryResultFile(found_matches : tuple[str], output_file_type : str,
                                 input("Press ENTER/RETURN to continue execution: ")
                     elif output_path.endswith(".csv"):
                         if exists((output_path := "%s.xlsx" % output_path[:output_path.rfind('.')])):
-                            if exists((output_path := "%s.txt" % (output_path[:output_path.rfind('.')]))):
-                                if not force_file_generation:
-                                    print("Failed to generate output file for finding matching term(s)!")
-                                    if input_to_continue:
-                                        input("Press ENTER/RETURN to end execution: ")
-                                    return None
+                            if exists((output_path := "%s.log" % (output_path[:output_path.rfind('.')]))):
+                                if exists((output_path := "%s.txt" % (output_path[:output_path.rfind('.')]))):
+                                    if not force_file_generation:
+                                        print("Failed to generate output file for finding matching term(s)!")
+                                        if input_to_continue:
+                                            input("Press ENTER/RETURN to end execution: ")
+                                        return None
+                                    else:
+                                        new_output_path = output_path[:]
+                                        while True:
+                                            if not exists((new_output_path := "%s_%s.csv" % (output_path[:output_path.rfind(".")],randstr()))):
+                                                break
+                                        output_path = new_output_path[:]
+                                        del new_output_path
                                 else:
-                                    new_output_path = output_path[:]
-                                    while True:
-                                        if not exists((new_output_path := "%s_%s.csv" % (output_path[:output_path.rfind(".")],randstr()))):
-                                            break
-                                    output_path = new_output_path[:]
-                                    del new_output_path
+                                    print(f"Output file format changed to TXT: {output_path}")
+                                    if input_to_continue:
+                                        input("Press ENTER/RETURN to continue execution: ")
                             else:
-                                print(f"Output file format changed to TXT: {output_path}")
+                                print(f"Output file format changed to LOG: {output_path}")
+                                if input_to_continue:
+                                    input("Press ENTER/RETURN to continue execution: ")
+                        else:
+                            print(f"Output file format changed to XLSX: {output_path}")
+                            if input_to_continue:
+                                input("Press ENTER/RETURN to continue execution: ")
+                    elif output_path.endswith('.log'):
+                        if exists((output_path := "%s.xlsx" % output_path[:output_path.rfind('.')])):
+                            if exists((output_path := "%s.csv" % (output_path[:output_path.rfind('.')]))):
+                                if exists((output_path := "%s.txt" % (output_path[:output_path.rfind('.')]))):
+                                    if not force_file_generation:
+                                        print("Failed to generate output file for finding matching term(s)!")
+                                        if input_to_continue:
+                                            input("Press ENTER/RETURN to end execution: ")
+                                        return None
+                                    else:
+                                        new_output_path = output_path[:]
+                                        while True:
+                                            if not exists((new_output_path := "%s_%s.log" % (output_path[:output_path.rfind(".")],randstr()))):
+                                                break
+                                        output_path = new_output_path[:]
+                                        del new_output_path
+                                else:
+                                    print(f"Output file format changed to TXT: {output_path}")
+                                    if input_to_continue:
+                                        input("Press ENTER/RETURN to continue execution: ")
+                            else:
+                                print(f"Output file format changed to CSV: {output_path}")
                                 if input_to_continue:
                                     input("Press ENTER/RETURN to continue execution: ")
                         else:
@@ -627,18 +761,23 @@ def genSearchQueryResultFile(found_matches : tuple[str], output_file_type : str,
                     else:
                         if exists((output_path := "%s.xlsx" % output_path[:output_path.rfind('.')])):
                             if exists((output_path := "%s.csv" % (output_path[:output_path.rfind('.')]))):
-                                if not force_file_generation:
-                                    print("Failed to generate output file for finding matching term(s)!")
-                                    if input_to_continue:
-                                        input("Press ENTER/RETURN to end execution: ")
-                                    return None
+                                if exists((output_path := "%s.log" % (output_path[:output_path.rfind('.')]))):
+                                    if not force_file_generation:
+                                        print("Failed to generate output file for finding matching term(s)!")
+                                        if input_to_continue:
+                                            input("Press ENTER/RETURN to end execution: ")
+                                        return None
+                                    else:
+                                        new_output_path = output_path[:]
+                                        while True:
+                                            if not exists((new_output_path := "%s_%s.txt" % (output_path[:output_path.rfind(".")],randstr()))):
+                                                break
+                                        output_path = new_output_path[:]
+                                        del new_output_path
                                 else:
-                                    new_output_path = output_path[:]
-                                    while True:
-                                        if not exists((new_output_path := "%s_%s.txt" % (output_path[:output_path.rfind(".")],randstr()))):
-                                            break
-                                    output_path = new_output_path[:]
-                                    del new_output_path
+                                    print(f"Output file format changed to LOG: {output_path}")
+                                    if input_to_continue:
+                                        input("Press ENTER/RETURN to continue execution: ")
                             else:
                                 print(f"Output file format changed to CSV: {output_path}")
                                 if input_to_continue:
@@ -665,6 +804,11 @@ def genSearchQueryResultFile(found_matches : tuple[str], output_file_type : str,
                     organized_files['txt'] = [item]
                 else:
                     organized_files['txt'].append(item)
+            case 'log':
+                if not 'log' in organized_files.keys():
+                    organized_files['log'] = [item]
+                else:
+                    organized_files['log'].append(item)
             case 'bin':
                 if not 'bin' in organized_files.keys():
                     organized_files['bin'] = [item]
@@ -705,9 +849,9 @@ def genSearchQueryResultFile(found_matches : tuple[str], output_file_type : str,
     for entity_key in tuple(organized_files.keys()):
         organized_files[entity_key] = tuple(sorted(organized_files[entity_key]))
     if output_path.endswith('.xlsx') and openpyxl_imported:
-        key_association = {"File Geodatabases":"gdb","Images":"img","PDFs":"pdf","ShapeFiles":"shp","Text Files":"txt","Binary Files":"bin","Word Documents":"doc","Miscellaneous":"alia"}
+        key_association = {"File Geodatabases":"gdb","Images":"img","PDFs":"pdf","ShapeFiles":"shp","Text Files":"txt","Log Files":"log","Binary Files":"bin","Word Documents":"doc","Miscellaneous":"alia"}
         wb = Workbook()
-        for worksheet_name in ("Text Files","Binary Files","Word Documents","PDFs","Images","ShapeFiles","File Geodatabases","Miscellaneous"):
+        for worksheet_name in ("Text Files","Log Files","Binary Files","Word Documents","PDFs","Images","ShapeFiles","File Geodatabases","Miscellaneous"):
             if key_association[worksheet_name] in organized_files.keys():
                 wb.create_sheet(worksheet_name)
                 ws = wb[worksheet_name]
@@ -730,6 +874,13 @@ def genSearchQueryResultFile(found_matches : tuple[str], output_file_type : str,
             for entity_key in organized_files.keys():
                 for entity_path in organized_files[entity_key]:
                     csv_writer.writerow([entity_path])
+    elif output_path.endswith(".log"):
+        output_path = f'{output_path[:output_path.rfind(".")]}.log'
+        with open(output_path,'w',encoding='utf-8') as tf:
+            tf.write("Explicit Path to Valid Item")
+            for entity_key in organized_files.keys():
+                for entity_path in organized_files[entity_key]:
+                    tf.write(f'\n{entity_path}')
     else:
         output_path = f'{output_path[:output_path.rfind(".")]}.txt'
         with open(output_path,'w',encoding='utf-8') as tf:
