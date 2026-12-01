@@ -510,7 +510,7 @@ class ChloeAI:
             if terminal_progress_display:
                 sys_clear()
             if tqdm_imported:
-                iterator = tqdm(tuple(self.used_names),disable = not terminal_progress_display, desc = "Finding and Removing Redundant References")
+                iterator = tqdm(tuple(self.used_names),disable = not terminal_progress_display, desc = "Updating References")
             else:
                 iterator = tuple(self.used_names)
             for db_name in iterator:
@@ -681,7 +681,6 @@ class ChloeAI:
                             change_logger["Redacted Entities"].append(f'{self.path_pointer[db_name]}/{item}')
                         if not exists(f'{self.db_path}/{db_name}'):
                             self.uncompressZIP(db_name)
-                        del real_info[item]
                         match stored_items[item][0]:
                             case 'TXT':
                                 redacted_metadata_items.add((item_name := f'{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}'))
@@ -706,7 +705,6 @@ class ChloeAI:
                             case _:
                                 # ALIA
                                 redacted_alia_items.add(item)
-                        del stored_items[item]
                 if len(redacted_metadata_items):
                     if len(redacted_image_items):
                         if len((firstlines := tuple([line.rstrip('\n') for line in tuple(open(f'{self.db_path}/{db_name}/_firstline_image_files.txt',encoding='utf-8').readlines()) if not line[:line.rfind(' ')] in redacted_image_items]))):
