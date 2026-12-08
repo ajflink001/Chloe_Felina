@@ -134,19 +134,27 @@ Parameters:
 
 
 
-**auto\_update\_database** (*Boolean*) - This runs **ChloeAI.updateCFB** upon initializing a Chloe\_Felina database. By default, this is False. THIS IS CONSIDERED TO BE EXPERIEMENTAL.
+**auto\_update\_database** (*Boolean*) - This runs **ChloeAI.updateCFB** upon initializing a Chloe\_Felina database. By default, this is False.
 
 
 
-**keep\_db\_if\_no\_connection** (*Boolean*) - This requires the win32api (i.e., pywin32) module to be installed for this parameter to come into effect. If while getting data for the directory that a zip file in the database is referencing that the directory cannot be found or connection to it (i.e., the non-local drive) cannot be established, checks for that zip file are skipped and are assumed to be correct due to being unable to be verified. If this parameter is False, being unable to find the referenced directory or connect to the drive that the directory is located within will result in the zip file being deleted and its references removed from the database. By default, this is True. This parameter applies exclusively to referenced directories in the Chloe\_Felina database that are not the main drive (i.e., C Drive in the vast majority of case). This parameter only pertains to **ChloeAI.updateCFB**, not **ChloeAI.\_\_init\_\_** directly. THIS IS CONSIDERED TO BE EXPERIEMENTAL.
+**log\_cfb\_changes** (*Boolean*) - This parameter only comes into effect if **auto\_update\_database** is True. This allows a log file listing source files that have been changed and/or any directories that have been removed. By default, this is False. These log files will be stored in a dedicated folder in the database called "\_change\_logs".
 
 
 
-**clear\_search\_update** (*Boolean*) - This will clear all data cached pertaining **ChloeAI.searchQuery** if the Chloe\_Felina database has any zip files removed or the data in said zip files was changed in any way after running the main portion of **ChloeAI.updateCFB**. By default, this is False. THIS IS CONSIDERED TO BE EXPERIEMENTAL.
+**num\_previous\_logs** (*Integer*) - This parameter only comes into effect if **auto\_update\_database** is True. This dictates the number of logs that are stored for database. By default, this is 32.
 
 
 
-**updateCFB\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False. This does not pertain to any processes that happen within **ChloeAI.\_\_init\_\_** directly, only **ChloeAI.updateCFB**. THIS IS CONSIDERED TO BE EXPERIEMENTAL.
+**keep\_db\_if\_no\_connection** (*Boolean*) - This requires the win32api (i.e., pywin32) module to be installed for this parameter to come into effect. If while getting data for the directory that a zip file in the database is referencing that the directory cannot be found or connection to it (i.e., the non-local drive) cannot be established, checks for that zip file are skipped and are assumed to be correct due to being unable to be verified. If this parameter is False, being unable to find the referenced directory or connect to the drive that the directory is located within will result in the zip file being deleted and its references removed from the database. By default, this is True. This parameter applies exclusively to referenced directories in the Chloe\_Felina database that are not the main drive (i.e., C Drive in the vast majority of case). This parameter only pertains to **ChloeAI.updateCFB**, not **ChloeAI.\_\_init\_\_** directly.
+
+
+
+**clear\_search\_update** (*Boolean*) - This will clear all data cached pertaining **ChloeAI.searchQuery** if the Chloe\_Felina database has any zip files removed or the data in said zip files was changed in any way after running the main portion of **ChloeAI.updateCFB**. By default, this is False.
+
+
+
+**updateCFB\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False. This does not pertain to any processes that happen within **ChloeAI.\_\_init\_\_** directly, only **ChloeAI.updateCFB**.
 
 
 
@@ -156,7 +164,7 @@ Parameters:
 
 
 
-**ChloeAI.updateCFB (EXPERIMENTAL)**
+**ChloeAI.updateCFB**
 
 
 
@@ -168,7 +176,7 @@ Parameters:
 
 
 
-**keep\_db\_if\_no\_connection** (*Boolean*) - This requires the win32api (i.e., pywin32) module to be installed for this parameter to come into effect. If while getting data for the directory that a zip file in the database is referencing that the directory cannot be found or connection to it (i.e., the non-local drive) cannot be established, checks for that zip file are skipped and are assumed to be correct due to being unable to be verified. If this parameter is False, being unable to find the referenced directory or connect to the drive that the directory is located within will result in the zip file being deleted and its references removed from the database. By default, this is True. This parameter applies exclusively to referenced directories in the Chloe\_Felina database that are not the main drive (i.e., C Drive in the vast majority of case).
+**keep\_db\_if\_no\_connection** (*Boolean*) - This requires the win32api (i.e., pywin32) module to be installed for this parameter to come into effect. If while getting data for the directory that a zip file in the database is referencing that the directory cannot be found or connection to it (i.e., the non-local drive) cannot be established, checks for that zip file are skipped and are assumed to be correct due to being unable to be verified. If this parameter is False, being unable to find the referenced directory or connect to the drive that the directory is located within will result in the zip file being deleted and its references removed from the database. By default, this is True. This parameter applies exclusively to referenced directories in the Chloe\_Felina database that are not the main drive, which is C Drive in the vast majority of case.
 
 
 
@@ -176,7 +184,33 @@ Parameters:
 
 
 
+**log\_changes** (*Boolean*) - This allows a log file listing source files that have been changed and/or any directories that have been removed to be generated. By default, this is False. These log files will be stored in a dedicated folder in the database called "\_change\_logs".
+
+
+
+**num\_previous\_logs** (*Integer*) - This dictates the number of logs that are stored for database. By default, this is 32.
+
+
+
 **terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False.
+
+
+
+
+
+**ChloeAI.clearChangeLogs**
+
+
+
+Purpose: This will remove the "\_change\_logs" folder in the database and replace it with an empty folder of the same name.
+
+
+
+Parameters:
+
+
+
+N/A
 
 
 
@@ -404,7 +438,7 @@ If you understand how SQL works, the same logic applies here with the following 
 
 * As with the given example, you do not need to type out the same query as: num >= 100 KiB AND num < 1 GB OR num > 48 AND num <= 198 kb.
 * Using "()" is not supported unlike SQL.
-* Behind the scenes, "100 KiB", "1 GB", and 198 kb are all converted into what the values would be in bytes.
+* Behind the scenes, "100 KiB", "1 GB", and "198 kb" are all converted into what the values would be in bytes.
 * Queries that will result in a logic error such as specifying the file/entity must be less than 1,000 bytes and greater than 10,000 bytes will not be processed and will be retreated as an erroneous query.
 * Numbers can be followed by a digital unit size.
 
@@ -490,7 +524,7 @@ If you understand how SQL works, the same logic applies here with the following 
 
 
 
-Purpose: This will remove the "\_terms\_searched" folder that is used by **ChloeAI.searchQuery** in the database replace it with an empty folder of the same name.
+Purpose: This will remove the "\_terms\_searched" folder that is used by **ChloeAI.searchQuery** in the database and replace it with an empty folder of the same name.
 
 
 
@@ -584,7 +618,7 @@ Purpose: This outputs the total size of the files/entities that are being refere
 
 
 
-**check\_type** (*String* or *Tuple* or *List* or *Set*) - This parameter results in slightly different behavior depending upon if a string is inputted or a tuple/list/set is given. If a string is given, it expects "all"/"any"/"every" to check all entity types for the existence of **entry\_string**. If "doc", "pdf", "txt", "bin", "shp", "img", "gdb", "alia" is given, only the specified file type of Word Document, PDF, text file, log file, binary file, shapefile, image files (i.e., TIFF/TIF, PNG, JPEG/JPG, JPEG 2000, DIB, PCX, TGA, XBM, GIF, WebP, et cetera), file geodatabase, or the name only of other files, respectively, will be checked. If a tuple/list/set is inputted instead, it will expect a combination of the mentioned types to be checked. By default, the string is "any".
+**check\_type** (*String* or *Tuple* or *List* or *Set*) - This parameter results in slightly different behavior depending upon if a string is inputted or a tuple/list/set is given. If a string is given, it expects "all"/"any"/"every" to check all entity types for the existence of **entry\_string**. If "doc", "log", "pdf", "txt", "bin", "shp", "img", "gdb", "alia" is given, only the specified file type of Word Document, log file, PDF, text file, binary file, shapefile, image files (i.e., TIFF/TIF, PNG, JPEG/JPG, JPEG 2000, DIB, PCX, TGA, XBM, GIF, WebP, et cetera), file geodatabase, or the name only of other files, respectively, will be checked. If a tuple/list/set is inputted instead, it will expect a combination of the mentioned types to be checked. By default, the string is "any".
 
 
 
@@ -796,7 +830,7 @@ Purpose: This simply outputs an integer value of the number of items with refere
 
 
 
-**check\_type** (*String* or *Tuple* or *List* or *Set*) - This parameter results in slightly different behavior depending upon if a string is inputted or a tuple/list/set is given. If a string is given, it expects "all"/"any"/"every" to check all entity types for the existence of **entry\_string**. If "doc", "pdf", "txt", "bin", "shp", "img", "gdb", "alia" is given, only the specified file type of Word Document, PDF, text file, log file, binary file, shapefile, image files (i.e., TIFF/TIF, PNG, JPEG/JPG, JPEG 2000, DIB, PCX, TGA, XBM, GIF, WebP, et cetera), file geodatabase, or the name only of other files, respectively, will be checked. If a tuple/list/set is inputted instead, it will expect a combination of the mentioned types to be checked. By default, the string is "any".
+**check\_type** (*String* or *Tuple* or *List* or *Set*) - This parameter results in slightly different behavior depending upon if a string is inputted or a tuple/list/set is given. If a string is given, it expects "all"/"any"/"every" to check all entity types for the existence of **entry\_string**. If "doc", "log", "pdf", "txt", "bin", "shp", "img", "gdb", "alia" is given, only the specified file type of Word Document, log file, PDF, text file, binary file, shapefile, image files (i.e., TIFF/TIF, PNG, JPEG/JPG, JPEG 2000, DIB, PCX, TGA, XBM, GIF, WebP, et cetera), file geodatabase, or the name only of other files, respectively, will be checked. If a tuple/list/set is inputted instead, it will expect a combination of the mentioned types to be checked. By default, the string is "any".
 
 
 
