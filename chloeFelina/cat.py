@@ -5,8 +5,8 @@
 # on older versions of Windows if Python 3.11 or later are supported/usable on
 # said iteration/version of Windows.
 # Behavior with builds of Python at are thread-free have not had thorough
-# done; however, there should be no abnormal behavior resulting from using
-# such builds of Python.
+# testing done; however, there should be no abnormal behavior resulting from
+# using such builds of Python.
 
 # Made in loving dedication and memory to my precious feline pet, friend, and
 # family member: Chloe Link.
@@ -167,7 +167,7 @@ setlocale(LC_ALL,'')
 
 class ChloeAI:
 
-    def __init__(self, database_location : str | None = None, database_name : str = 'datumbazo', maximum_pixels : int = 10_000_000_000, histogram_ratio_precision : int = 6, allow_truncating_images : bool = False, pdf_max_array_out_stream_len : int = 100_000_000, pdf_max_declared_stream_len : int = 100_000_000, pdf_jbig2_max_out_len : int = 75_000_000, pdf_lzw_max_out_len : int = 75_000_000, pdf_zlib_max_out_len : int = 75_000_000, pdf_zlib_recovery_in_len : int = 5_000_000, pdf_flate_max_columns : int = 250_000, pdf_flate_max_row_len : int = 4_000_000, pdf_flate_max_buffer_size : int = 75_000_000, pdf_run_len_max_out_len : int = 75_000_000, crintum_obfuscation : bool = False, chloe_vocalization : bool = False, use_audio_wakeup_buffer : bool = False, audio_wakeup_buffer : int = 10, allow_autoclear_terms : bool = False, auto_update_database : bool = False, keep_db_if_no_connection : bool = True, clear_search_update : bool = False, updateCFB_progress_display : bool = False, log_cfb_changes : bool = False, num_previous_logs : int = 3, gen_backup_iterations : bool = False, corrupted_zip_check : bool = True):
+    def __init__(self, database_location : str | None = None, database_name : str = 'datumbazo', maximum_pixels : int = 10_000_000_000, histogram_ratio_precision : int = 6, allow_truncating_images : bool = False, pdf_max_array_out_stream_len : int = 100_000_000, pdf_max_declared_stream_len : int = 100_000_000, pdf_jbig2_max_out_len : int = 75_000_000, pdf_lzw_max_out_len : int = 75_000_000, pdf_zlib_max_out_len : int = 75_000_000, pdf_zlib_recovery_in_len : int = 5_000_000, pdf_flate_max_columns : int = 250_000, pdf_flate_max_row_len : int = 4_000_000, pdf_flate_max_buffer_size : int = 75_000_000, pdf_run_len_max_out_len : int = 75_000_000, crintum_obfuscation : bool = False, chloe_vocalization : bool = False, use_audio_wakeup_buffer : bool = False, audio_wakeup_buffer : int = 10, allow_autoclear_terms : bool = False, auto_update_database : bool = False, keep_db_if_no_connection : bool = True, clear_search_update : bool = False, updateCFB_progress_display : bool = False, log_cfb_changes : bool = False, num_previous_logs : int = 32, gen_backup_iterations : bool = False, corrupted_zip_check : bool = True):
 
         self.valid_check_types = {'txt','log','bin','pdf','doc','img','gdb','shp','alia'}
         # Text files (.txt) and Binary files (.bin) can have data properly
@@ -262,8 +262,7 @@ class ChloeAI:
         if crintum_obfuscation:
             with open(f'{self.db_path}/crintum_pointer.txt',encoding='utf-8') as tf:
                 while True:
-                    obfuscated_line = tf.readline()
-                    if not obfuscated_line:
+                    if not (obfuscated_line := tf.readline()):
                         break
                     if '|' in (line := pax_decrypt(obfuscated_line.rstrip('\n'))):
                         self.crintum_pointer[line[:line.find('|')]] = line[line.find('|')+1:]
@@ -284,8 +283,7 @@ class ChloeAI:
         else:
             with open(f'{self.db_path}/crintum_pointer.txt',encoding='utf-8') as tf:
                 while True:
-                    line = tf.readline()
-                    if not line:
+                    if not (line := tf.readline()):
                         break
                     if '|' in (line := line.rstrip('\n')):
                         self.crintum_pointer[line[:line.find('|')]] = line[line.find('|')+1:].rstrip('\n')
@@ -415,7 +413,7 @@ class ChloeAI:
             playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
 
-    def updateCFB(self, keep_db_if_no_connection : bool = True, clear_search_update : bool = False, terminal_progress_display : bool = False, log_changes : bool = False, num_previous_logs : int = 3, gen_backup_iterations : bool = False) -> None:
+    def updateCFB(self, keep_db_if_no_connection : bool = True, clear_search_update : bool = False, terminal_progress_display : bool = False, log_changes : bool = False, num_previous_logs : int = 32, gen_backup_iterations : bool = False) -> None:
         #CFB stands for Chloe Felina Baseline
 
         if terminal_progress_display and tqdm_imported:
@@ -520,8 +518,7 @@ class ChloeAI:
                     if '_alia_dosieroj.txt' in (items := set(zf.namelist())):
                         with zf.open('_alia_dosieroj.txt') as tf:
                             while True:
-                                line = tf.readline()
-                                if not line:
+                                if not (line := tf.readline()):
                                     break
                                 line = decodeZipTxtLine(line).split('|')
                                 stored_items[line[0]] = ('ALIA',line[1],line[2],line[-1])
@@ -529,8 +526,7 @@ class ChloeAI:
                     if '_metadata.txt' in items:
                         with zf.open('_metadata.txt') as tf:
                             while True:
-                                line = tf.readline()
-                                if not line:
+                                if not (line := tf.readline()):
                                     break
                                 line = decodeZipTxtLine(line).split('|')
                                 stored_items[f"{line[0][:line[0].rfind('_')]}.{line[0][line[0].rfind('_')+1:]}"] = tuple(line[1:5])
@@ -542,8 +538,7 @@ class ChloeAI:
                             stored_items[gdb_name] = ['GDB',{}]
                             with zf.open(item) as tf:
                                 while True:
-                                    line = tf.readline()
-                                    if not line:
+                                    if not (line := tf.readline()):
                                         break
                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                     stored_items[gdb_name][1][line[0]] = line[1:]
@@ -674,6 +669,7 @@ class ChloeAI:
                                         self.archive_alia_data(f'{ref_path}/{item}',db_name)
                 testing_set = set(real_info.keys())
                 redacted_metadata_items = set() ; redacted_image_items = set() ; redacted_alia_items = set()
+
                 for item in tuple(stored_items.keys()):
                     if not item in testing_set:
                         change_done = True
@@ -1465,7 +1461,7 @@ class ChloeAI:
         try:
             createCopy(log_path,new_log_file)
 
-            # This is to disable txt files flagged as read-only. This does NOT
+            # This is to disable log files flagged as read-only. This does NOT
             # modify the permissions of the original log file.
             chmod(new_log_file,S_IRWXU)
 
@@ -1862,15 +1858,13 @@ class ChloeAI:
         if exists(f'{doc_folder}/doc_extracted_text.txt'):
             with open(f'{doc_folder}/doc_extracted_text.txt','r',encoding='utf-8') as tf:
                 while True:
-                    line = tf.readline()
-                    if not line:
+                    if not (line := tf.readline()):
                         break
                     counters[0] += 1
         if exists(f'{doc_folder}/image_histogram_data.txt'):
             with open(f'{doc_folder}/image_histogram_data.txt','r',encoding='utf-8') as tf:
                 while True:
-                    line = tf.readline()
-                    if not line:
+                    if not (line := tf.readline()):
                         break
                     counters[1] += 1
 
@@ -2007,8 +2001,7 @@ class ChloeAI:
         if exists(f'{pdf_folder}/pdf_extracted_text.txt'):
             with open(f'{pdf_folder}/pdf_extracted_text.txt','r',encoding='utf-8') as tf:
                 while True:
-                    line = tf.readline()
-                    if not line:
+                    if not (line := tf.readline()):
                         break
                     counters[0] += 1
             if counters[0] == 1:
@@ -2019,8 +2012,7 @@ class ChloeAI:
         if exists(f'{pdf_folder}/image_histogram_data.txt'):
             with open(f'{pdf_folder}/image_histogram_data.txt','r',encoding='utf-8') as tf:
                 while True:
-                    line = tf.readline()
-                    if not line:
+                    if not (line := tf.readline()):
                         break
                     counters[1] += 1
 
@@ -2137,10 +2129,11 @@ class ChloeAI:
             mkdir(shp_folder)
         with open(f'{shp_folder}/{shapefile_name[:shapefile_name.rfind(".")]}_{shapefile_name[shapefile_name.rfind(".")+1:]}.txt','w',encoding='utf-8') as tf:
             tf.write(r'|'.join(fields[1:]))
-            counter = 1
+            counter = 0
             for oid in tuple(sorted(item_info.keys())):
                 tf.write(f'\n{item_info[oid]}')
                 counter += 1
+            counter += 1
 
         if not exists((_metadata := f'{self.db_path}/{archive_db_name}/_metadata.txt')):
             try:
@@ -2210,7 +2203,7 @@ class ChloeAI:
             fields.remove(oid_name)
             fields = sorted(fields)
             fields.insert(0,oid_name)
-            # prevent a weird bug where arcpy thinks a field named matching a SQL keyword is
+            # prevent a weird bug where arcpy thinks a field name matching a SQL keyword is
             # actually an SQL query despite documentation implying this is not
             # supposed to happen.
             sql_fields = []
@@ -2275,10 +2268,11 @@ class ChloeAI:
                     # item_info[row[0]] = '|'.join(tuple(["<Null>" if item is None else '"<Null>"' if item == '<Null>' else str(item).replace('\n',' ') for item in [row[n] for n in ranger]]))
             with open(f'{output_subfolder}/{dataset_name}{entity_name}.txt','w',encoding='utf-8') as tf:
                 tf.write(r'|'.join(fields[1:]))
-                counter = 1
+                counter = 0
                 for oid in tuple(sorted(item_info.keys())):
                     tf.write(f'\n{item_info[oid]}')
                     counter += 1
+                counter += 1
             return f'{dataset_name}{entity_name} {counter}'
 
 
@@ -2458,9 +2452,11 @@ class ChloeAI:
 
         og_check_type = check_type[:]
 
-        def getTestName(sub_entry_string : str) -> str:
+        getTestName = lambda sub_entry_string : " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',sub_entry_string)) if segment]).lower()
 
-            return " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',sub_entry_string)) if segment]).lower()
+        # def getTestName(sub_entry_string : str) -> str:
+        #
+        #     return " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',sub_entry_string)) if segment]).lower()
 
 
         if terminal_progress_display and tqdm_imported:
@@ -2542,8 +2538,7 @@ class ChloeAI:
                                 for found_word in found_words:
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$names.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
@@ -2557,8 +2552,7 @@ class ChloeAI:
                                 for found_word in found_words:
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$names.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
@@ -2569,8 +2563,7 @@ class ChloeAI:
                                 for found_word in found_words:
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$names.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
@@ -2581,8 +2574,7 @@ class ChloeAI:
                                 for found_word in found_words:
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$names.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
@@ -2593,8 +2585,7 @@ class ChloeAI:
                                 for found_word in found_words:
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$names.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
@@ -2605,6 +2596,7 @@ class ChloeAI:
                                                 if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name)) if segment]):
                                                     found_name_matches.add(entity)
                             case _:
+                                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 if return_tuple:
                                     return ()
                                 return None
@@ -2614,11 +2606,15 @@ class ChloeAI:
                             if save_to_file and len((found_matches := tuple(found_matches))):
                                 genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
                             if return_tuple:
+                                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 return found_matches
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
                         elif return_tuple:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
                     else:
                         check_type = list(check_type)
@@ -2635,8 +2631,7 @@ class ChloeAI:
                         for found_word in found_words:
                             with open(f'{self.db_path}/_terms_searched/{found_word}$names.txt',encoding='utf-8') as tf:
                                 while True:
-                                    entity = tf.readline()
-                                    if not entity:
+                                    if not (entity := tf.readline()):
                                         break
                                     entity = entity.replace('\\','/').rstrip('\n')
                                     if '.' in (file_name := entity[entity.rfind('/')+1:].lower()):
@@ -2651,12 +2646,15 @@ class ChloeAI:
                                 found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                             if save_to_file and len((found_matches := tuple(found_matches))):
                                 genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             if return_tuple:
                                 return found_matches
                             return None
                         elif return_tuple:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
             else:
                 test_str = f'{entry_string}$names'
@@ -2671,8 +2669,7 @@ class ChloeAI:
                                 case 'all' | 'every' | 'any':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
@@ -2685,8 +2682,7 @@ class ChloeAI:
                                     extension = f'.{check_type}'
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if entity.lower().endswith(extension):
@@ -2696,8 +2692,7 @@ class ChloeAI:
                                 case 'doc':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if entity.lower().endswith('.docx'):
@@ -2707,8 +2702,7 @@ class ChloeAI:
                                 case 'img':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
@@ -2718,8 +2712,7 @@ class ChloeAI:
                                 case 'alia':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if not '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
@@ -2729,6 +2722,7 @@ class ChloeAI:
                                                 if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
                                                     found_name_matches.append(entity)
                                 case _:
+                                    if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                     if return_tuple:
                                         return ()
                                     return None
@@ -2746,14 +2740,14 @@ class ChloeAI:
                                 if item in check_type:
                                     check_type.remove(item)
                             if not len(check_type):
+                                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 if return_tuple:
                                     return ()
                                 return None
                             set_image_types = set(self.image_types)
                             with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                 while True:
-                                    entity = tf.readline()
-                                    if not entity:
+                                    if not (entity := tf.readline()):
                                         break
                                     entity = entity.rstrip('\n')
                                     if '.' in (file_name := entity[entity.rfind('\\')+1:]):
@@ -2773,20 +2767,25 @@ class ChloeAI:
                                         if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name)) if segment]):
                                             found_name_matches.append(entity)
                         elif return_tuple:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
                         if len((found_matches := tuple(found_name_matches))):
                             if valid_size_query_input:
                                 found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                             if save_to_file and len((found_matches := tuple(found_matches))):
                                 genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             if return_tuple:
                                 return found_matches
                             return None
                         elif return_tuple:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
         else:
             if ' ' in entry_string:
@@ -2817,16 +2816,14 @@ class ChloeAI:
                                     counter = 0
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$contents.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             counter += 1
                                     line_count_contents[found_word] = counter
                                 if words[found_word][2]:
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$names.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip("\n")
                                             file_name = entity[entity.rfind('\\')+1:].lower()
@@ -2839,8 +2836,7 @@ class ChloeAI:
                                     counter = 0
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$contents.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             counter += 1
                                     line_count_contents[found_word] = counter
@@ -2852,8 +2848,7 @@ class ChloeAI:
                         relevant_entities = []
                         with open(f'{self.db_path}/_terms_searched/{found_word}$contents.txt',encoding='utf-8') as tf:
                             while True:
-                                entity = tf.readline()
-                                if not entity:
+                                if not (entity := tf.readline()):
                                     break
                                 relevant_entities.append(entity.rstrip('\n'))
                         grouped_entities = {}
@@ -2873,8 +2868,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := zf.namelist()) and check_type != 'gdb':
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                line = tf.readline()
-                                                if not line:
+                                                if not (line := tf.readline()):
                                                     break
                                                 line = tuple(decodeZipTxtLine(line).split('|'))
                                                 if "%s.%s" % (line[0][:line[0].rfind('_')],line[0][line[0].rfind('_')+1:]) in current_grouping:
@@ -2933,8 +2927,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := set(zf.namelist())):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                line = tf.readline()
-                                                if not line:
+                                                if not (line := tf.readline()):
                                                     break
                                                 line = tuple(decodeZipTxtLine(line).split('|'))
                                                 if "%s.%s" % (line[0][:line[0].rfind("_")],line[0][line[0].rfind("_")+1:]) in grouped_entities[used_name]:
@@ -3008,16 +3001,14 @@ class ChloeAI:
                                     counter = 0
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$contents.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             counter += 1
                                     line_count_contents[found_word] = counter
                                 if words[found_word][2]:
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$names.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip("\n")
                                             file_name = entity[entity.rfind('\\')+1:].lower()
@@ -3029,8 +3020,7 @@ class ChloeAI:
                                     counter = 0
                                     with open(f'{self.db_path}/_terms_searched/{found_word}$contents.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             counter += 1
                                     line_count_contents[found_word] = counter
@@ -3042,8 +3032,7 @@ class ChloeAI:
                         relevant_entities = []
                         with open(f'{self.db_path}/_terms_searched/{found_word}$contents.txt',encoding='utf-8') as tf:
                             while True:
-                                entity = tf.readline()
-                                if not entity:
+                                if not (entity := tf.readline()):
                                     break
                                 relevant_entities.append(entity.rstrip('\n'))
                         grouped_entities = {}
@@ -3062,8 +3051,7 @@ class ChloeAI:
                                 if '_metadata.txt' in (items := zf.namelist()):
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = tuple(decodeZipTxtLine(line).split('|'))
                                             if line[1].lower() in check_type:
@@ -3125,12 +3113,15 @@ class ChloeAI:
                             found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                         if save_to_file and len((found_matches := tuple(found_matches))):
                             genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+                        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                         if return_tuple:
                             return found_matches
                         return None
                     elif return_tuple:
+                        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                         return ()
                     else:
+                        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                         return None
             else:
                 # Ensure that relevant data actually exists.
@@ -3147,15 +3138,13 @@ class ChloeAI:
                                 case 'all' | 'every' | 'any':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             found_matches.append(entity.rstrip('\n'))
                                 case 'txt' | 'log' | 'bin' | 'pdf' | 'shp' | 'gdb':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if entity.lower().endswith(f'.{check_type}'):
@@ -3163,8 +3152,7 @@ class ChloeAI:
                                 case 'doc':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if entity.lower().endswith('.docx'):
@@ -3173,8 +3161,7 @@ class ChloeAI:
                                     temp_extensions = tuple(self.accepted_image_extensions)
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             for extension in temp_extensions:
@@ -3185,8 +3172,7 @@ class ChloeAI:
                                     temp_extensions = tuple(list(self.image_types) + ['txt','bin','pdf','docx','shp','gdb'])
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             for extension in temp_extensions:
@@ -3211,14 +3197,14 @@ class ChloeAI:
                                 if item in check_type:
                                     check_type.remove(item)
                             if not len(check_type):
+                                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 if return_tuple:
                                     return ()
                                 return None
                             irrelevant_extensions = set(['txt','bin','log','gdb','pdf','docx','shp'] + list((image_types_set := set(self.image_types))))
                             with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                 while True:
-                                    entity = tf.readline()
-                                    if not entity:
+                                    if not (entity := tf.readline()):
                                         break
                                     entity = entity.rstrip('\n')
                                     if (extension := entity[entity.rfind('.')+1:].lower()) in check_type:
@@ -3231,8 +3217,10 @@ class ChloeAI:
                                                 elif not extension in irrelevant_extensions and "alia" in check_type:
                                                     found_matches.append(entity)
                         elif return_tuple:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
                     elif test_name_str == previous_search:
                         names_found = True
@@ -3243,15 +3231,13 @@ class ChloeAI:
                                 case 'all' | 'every' | 'any':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             found_name_matches.append(entity.rstrip('\n'))
                                 case 'txt' | 'log' | 'bin' | 'pdf' | 'shp' | 'gdb':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if entity.lower().endswith(f'.{check_type}'):
@@ -3259,8 +3245,7 @@ class ChloeAI:
                                 case 'doc':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             if entity.lower().endswith('.docx'):
@@ -3269,8 +3254,7 @@ class ChloeAI:
                                     temp_extensions = tuple(self.accepted_image_extensions)
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             for extension in temp_extensions:
@@ -3281,8 +3265,7 @@ class ChloeAI:
                                     temp_extensions = tuple(list(self.image_types) + ['txt','log','bin','pdf','docx','shp','gdb'])
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = entity.rstrip('\n')
                                             for extension in temp_extensions:
@@ -3307,14 +3290,14 @@ class ChloeAI:
                                 if item in check_type:
                                     check_type.remove(item)
                             if not len(check_type):
+                                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 if return_tuple:
                                     return ()
                                 return None
                             irrelevant_extensions = set(['txt','log','bin','gdb','pdf','docx','shp'] + list((image_types_set := set(self.image_types))))
                             with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
                                 while True:
-                                    entity = tf.readline()
-                                    if not entity:
+                                    if not (entity := tf.readline()):
                                         break
                                     entity = entity.rstrip('\n')
                                     if (extension := entity[entity.rfind('.')+1:].lower()) in check_type:
@@ -3327,8 +3310,10 @@ class ChloeAI:
                                                 elif not extension in irrelevant_extensions and "alia" in check_type:
                                                     found_name_matches.append(entity)
                         elif return_tuple:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
+                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
                     if any((contents_found,names_found)):
                         if include_entity_name:
@@ -3339,6 +3324,7 @@ class ChloeAI:
                             found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                         if save_to_file and len((found_matches := tuple(found_matches))):
                             genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+                        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                         if return_tuple:
                             return found_matches
                         return None
@@ -3361,8 +3347,7 @@ class ChloeAI:
                     if '_alia_dosieroj.txt' in items:
                         with zf.open('_alia_dosieroj.txt') as tf:
                             while True:
-                                entity = tf.readline()
-                                if not entity:
+                                if not (entity := tf.readline()):
                                     break
                                 if entry_string in getTestName((entity := decodeZipTxtLine(entity).split('|')[0])):
                                     found_name_matches.append("%s\\%s" % (self.path_pointer[used_name].replace('/','\\'),entity))
@@ -3444,8 +3429,7 @@ class ChloeAI:
         else:
             terms = tuple(entry_string.split(' '))
             if save_found_matches:
-                term_memories = {term : [] for term in terms}
-                term_name_memories = {term : [] for term in terms}
+                term_memories = {term : [] for term in terms} ; term_name_memories = {term : [] for term in terms}
             for used_name in iterator:
                 extracted_data = {}
                 with ZipFile(f'{self.db_path}/{used_name}.zip') as zf:
@@ -3456,8 +3440,7 @@ class ChloeAI:
                     if '_alia_dosieroj.txt' in items:
                         with zf.open(f'_alia_dosieroj.txt') as tf:
                             while True:
-                                entity = tf.readline()
-                                if not entity:
+                                if not (entity := tf.readline()):
                                     break
                                 entity = decodeZipTxtLine(entity).split('|')[0]
                                 if testing_entry_string in (test_name := getTestName(entity)):
@@ -3651,6 +3634,7 @@ class ChloeAI:
                 if item in check_type:
                     check_type.remove(item)
             if not len(check_type):
+                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                 if return_tuple:
                     return ()
                 return None
@@ -3692,10 +3676,12 @@ class ChloeAI:
                 else:
                     found_matches = sorted([found_match for found_match in found_matches if found_match.lower()[found_match.rfind('.')+1:] in check_type])
             if not len(found_matches):
+                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                 if return_tuple:
                     return ()
                 return None
         else:
+            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
             if return_tuple:
                 return ()
             return None
@@ -3709,8 +3695,7 @@ class ChloeAI:
         if save_to_file and len((found_matches := tuple(found_matches))):
             genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
 
-        if self.chloe_vocalization:
-            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
         if return_tuple:
             return found_matches
@@ -3750,8 +3735,7 @@ class ChloeAI:
                             if '_metadata.txt' in (items := {item for item in tuple(zf.namelist()) if not '/' in item}):
                                 with zf.open('_metadata.txt') as tf:
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = tuple(decodeZipTxtLine(line).split('|'))
                                         if line[0] in groupings[used_name]:
@@ -3761,8 +3745,7 @@ class ChloeAI:
                             if '_alia_dosieroj.txt' in items:
                                 with zf.open('_alia_dosieroj.txt') as tf:
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = tuple(decodeZipTxtLine(line).split('|'))
                                         if line[0] in groupings[used_name]:
@@ -3773,8 +3756,7 @@ class ChloeAI:
                     for used_name in iterator:
                         with ZipFile(f'{self.db_path}/{used_name}.zip') as zf:
                             with zf.open('_metadata.txt') as tf:
-                                line = tf.readline()
-                                if not line:
+                                if not (line := tf.readline()):
                                     break
                                 line = tuple(decodeZipTxtLine(line).split('|'))
                                 if line[0] in groupings[used_name]:
@@ -3789,8 +3771,7 @@ class ChloeAI:
                                 with zf.open(f'{gdb_item}_gdb_metadata.txt') as tf:
                                     line = tf.readline()
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         size_bytes += int(decodeZipTxtLine(line).split('|')[3])
                                 if any([test.range_check(size_bytes) for test in size_tester]):
@@ -3801,8 +3782,7 @@ class ChloeAI:
                         with ZipFile(f'{self.db_path}/{used_name}.zip') as zf:
                             with zf.open('_alia_dosieroj.txt') as tf:
                                 while True:
-                                    line = tf.readline()
-                                    if not line:
+                                    if not (line := tf.readline()):
                                         break
                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                     if line[0] in groupings[used_name]:
@@ -3826,8 +3806,7 @@ class ChloeAI:
                             if '_metadata.txt' in (items := {item for item in tuple(zf.namelist()) if not '/' in item}):
                                 with zf.open('_metadata.txt') as tf:
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = tuple(decodeZipTxtLine(line).split('|'))
                                         if line[0] in groupings[used_name]:
@@ -3837,8 +3816,7 @@ class ChloeAI:
                             if '_alia_dosieroj.txt' in items:
                                 with zf.open('_alia_dosieroj.txt') as tf:
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = tuple(decodeZipTxtLine(line).split('|'))
                                         if line[0] in groupings[used_name]:
@@ -3850,8 +3828,7 @@ class ChloeAI:
                                 with zf.open(f'{gdb_item}_gdb_metadata.txt') as tf:
                                     line = tf.readline()
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         size_bytes += int(decodeZipTxtLine(line).split('|')[3])
                                 if any([test.range_check(size_bytes) for test in size_tester]):
@@ -3861,8 +3838,7 @@ class ChloeAI:
                             if '_metadata.txt' in {item for item in tuple(zf.namelist()) if not '/' in item and item.lower().endswith('_metadata.txt')}:
                                 with zf.open('_metadata.txt') as tf:
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = tuple(decodeZipTxtLine(line).split('|'))
                                         if line[0] in groupings[used_name]:
@@ -3874,8 +3850,7 @@ class ChloeAI:
                                 with zf.open(f'{gdb_item}_gdb_metadata.txt') as tf:
                                     line = tf.readline()
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         size_bytes += int(decodeZipTxtLine(line).split('|')[3])
                                 if any([test.range_check(size_bytes) for test in size_tester]):
@@ -3885,8 +3860,7 @@ class ChloeAI:
                         if '_metadata.txt' in (items := {item for item in tuple(zf.namelist()) if not '/' in item}):
                             with zf.open('_metadata.txt') as tf:
                                 while True:
-                                    line = tf.readline()
-                                    if not line:
+                                    if not (line := tf.readline()):
                                         break
                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                     if line[0] in groupings[used_name]:
@@ -3896,8 +3870,7 @@ class ChloeAI:
                         if '_alia_dosieroj.txt' in items:
                             with zf.open('_alia_dosieroj.txt') as tf:
                                 while True:
-                                    line = tf.readline()
-                                    if not line:
+                                    if not (line := tf.readline()):
                                         break
                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                     if line[0] in groupings[used_name]:
@@ -3909,8 +3882,7 @@ class ChloeAI:
                         with ZipFile(f'{self.db_path}/{used_name}.zip') as zf:
                             with zf.open('_metadata.txt') as tf:
                                 while True:
-                                    line = tf.readline()
-                                    if not line:
+                                    if not (line := tf.readline()):
                                         break
                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                     if line[0] in groupings[used_name]:
@@ -3923,8 +3895,7 @@ class ChloeAI:
                         if '_alia_dosieroj.txt' in {item for item in tuple(zf.namelist()) if not '/' in item}:
                             with zf.open('_alia_dosieroj.txt') as tf:
                                 while True:
-                                    line = tf.readline()
-                                    if not line:
+                                    if not (line := tf.readline()):
                                         break
                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                     if line[0] in groupings[used_name]:
@@ -3936,8 +3907,7 @@ class ChloeAI:
                             with zf.open(f'{gdb_item}_gdb_metadata.txt') as tf:
                                 line = tf.readline()
                                 while True:
-                                    line = tf.readline()
-                                    if not line:
+                                    if not (line := tf.readline()):
                                         break
                                     size_bytes += int(decodeZipTxtLine(line).split('|')[3])
                             if any([test.range_check(size_bytes) for test in size_tester]):
@@ -3950,8 +3920,7 @@ class ChloeAI:
                                 with zf.open(f'{gdb_item}_gdb_metadata.txt') as tf:
                                     line = tf.readline()
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         size_bytes += int(decodeZipTxtLine(line).split('|')[3])
                                 if any([test.range_check(size_bytes) for test in size_tester]):
@@ -3962,14 +3931,15 @@ class ChloeAI:
                     with ZipFile(f'{self.db_path}/{used_name}.zip') as zf:
                         with zf.open('_alia_dosieroj.txt') as tf:
                             while True:
-                                line = tf.readline()
-                                if not line:
+                                if not (line := tf.readline()):
                                     break
                                 line = tuple(decodeZipTxtLine(line).split('|'))
                                 if line[0] in groupings[used_name]:
                                     size_bytes = int(line[4])
                                     if any([test.range_check(size_bytes) for test in size_tester]):
                                         found_matches.append("%s\\%s.%s" % (self.path_pointer[used_name].replace('/','\\'),line[0][:line[0].rfind('_')],line[0][line[0].rfind('_')+1:]))
+
+        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
         return tuple(found_matches)
 
@@ -4014,8 +3984,7 @@ class ChloeAI:
                 if '_metadata.txt' in (metadata_files := [item for item in tuple(zf.namelist()) if not '/' in item and item.endswith('_metadata.txt')]):
                     with zf.open('_metadata.txt') as tf:
                         while True:
-                            line = tf.readline()
-                            if not line:
+                            if not (line := tf.readline()):
                                 break
                             line = decodeZipTxtLine(line).split('|')
                             type_checker[line[1]].add(db_name)
@@ -4033,8 +4002,7 @@ class ChloeAI:
                 if '_metadata.txt' in (metadata_files := [item for item in tuple(zf.namelist()) if not '/' in item and item.endswith('_metadata.txt')]):
                     with zf.open('_metadata.txt') as tf:
                         while True:
-                            line = tf.readline()
-                            if not line:
+                            if not (line := tf.readline()):
                                 break
                             line = decodeZipTxtLine(line).split('|')
                             if line[1] in two_part_line_metadata:
@@ -4065,8 +4033,7 @@ class ChloeAI:
                 if '_metadata.txt' in (metadata_files := [item for item in tuple(zf.namelist()) if not '/' in item and item.endswith("_metadata.txt")]):
                     with zf.open("_metadata.txt") as tf:
                         while True:
-                            entity = tf.readline()
-                            if not entity:
+                            if not (entity := tf.readline()):
                                 break
                             entity = decodeZipTxtLine(entity).split('|')
                             if f'{current_db_name}|{entity[0]}' in checked:
@@ -4099,8 +4066,7 @@ class ChloeAI:
                 if 'IMG' in current_entities.keys():
                     with zf.open('_firstline_image_files.txt') as tf:
                         while True:
-                            line = tf.readline()
-                            if not line:
+                            if not (line := tf.readline()):
                                 break
                             line = decodeZipTxtLine(line)
                             img_firstlines[line[:line.rfind(' ')]] = line[line.rfind(' ')+1:]
@@ -4125,16 +4091,14 @@ class ChloeAI:
                                     current_lines = []
                                     with zf.open(f"{current_gdbs[b]}/{gdb_item}.txt") as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             current_lines.append(decodeZipTxtLine(line))
                                     num_lines = len((current_lines := tuple(current_lines)))
                                     other_lines = []
                                     with zf.open(f"{current_gdbs[c]}/{gdb_item}.txt") as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             other_lines.append(decodeZipTxtLine(line))
                                     try: del line
@@ -4174,8 +4138,7 @@ class ChloeAI:
                                             current_lines = []
                                             with zf.open(f'{current_gdbs[b]}/{gdb_item}.txt') as tf:
                                                 while True:
-                                                    line = tf.readline()
-                                                    if not line:
+                                                    if not (line := tf.readline()):
                                                         break
                                                     current_lines.append(line)
                                             num_lines = len((current_lines := tuple(current_lines)))
@@ -4183,8 +4146,7 @@ class ChloeAI:
                                             with ZipFile(f'{self.db_path}/{other_db_name}.zip') as zf2:
                                                 with zf2.open(f'{other_entity}/{gdb_item}.txt') as tf:
                                                     while True:
-                                                        line = tf.readline()
-                                                        if not line:
+                                                        if not (line := tf.readline()):
                                                             break
                                                         other_lines.append(line)
                                             other_lines = tuple(other_lines)
@@ -4241,8 +4203,7 @@ class ChloeAI:
                                                 continue
                                             with zf2.open('_metadata.txt') as tf:
                                                 while True:
-                                                    line = tf.readline()
-                                                    if not line:
+                                                    if not (line := tf.readline()):
                                                         break
                                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                                     if line[1] == 'TXT':
@@ -4286,8 +4247,7 @@ class ChloeAI:
                                                 continue
                                             with zf2.open('_metadata.txt') as tf:
                                                 while True:
-                                                    line = tf.readline()
-                                                    if not line:
+                                                    if not (line := tf.readline()):
                                                         break
                                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                                     if line[1] == 'LOG':
@@ -4362,8 +4322,7 @@ class ChloeAI:
                                                 continue
                                             with zf2.open('_metadata.txt') as tf:
                                                 while True:
-                                                    line = tf.readline()
-                                                    if not line:
+                                                    if not (line := tf.readline()):
                                                         break
                                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                                     if line[1] == 'BIN':
@@ -4416,15 +4375,13 @@ class ChloeAI:
                                                 continue
                                             with zf2.open('_firstline_image_files.txt') as tf:
                                                 while True:
-                                                    line = tf.readline()
-                                                    if not line:
+                                                    if not (line := tf.readline()):
                                                         break
                                                     line = decodeZipTxtLine(line)
                                                     other_img_firstlines[line[:line.rfind(' ')]] = line[line.rfind(' ')+1:]
                                             with zf2.open('_metadata.txt') as tf:
                                                 while True:
-                                                    line = tf.readline()
-                                                    if not line:
+                                                    if not (line := tf.readline()):
                                                         break
                                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                                     if line[1] == 'IMG':
@@ -4471,8 +4428,7 @@ class ChloeAI:
                                                     continue
                                                 with zf2.open('_metadata.txt') as tf:
                                                     while True:
-                                                        line = tf.readline()
-                                                        if not line:
+                                                        if not (line := tf.readline()):
                                                             break
                                                         line = tuple(decodeZipTxtLine(line).split('|'))
                                                         if line[1] == 'SHP':
@@ -4547,8 +4503,7 @@ class ChloeAI:
                                                 continue
                                             with zf2.open('_metadata.txt') as tf:
                                                 while True:
-                                                    line = tf.readline()
-                                                    if not line:
+                                                    if not (line := tf.readline()):
                                                         break
                                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                                     if line[1] == 'DOC':
@@ -4631,8 +4586,7 @@ class ChloeAI:
                                                 continue
                                             with zf2.open('_metadata.txt') as tf:
                                                 while True:
-                                                    line = tf.readline()
-                                                    if not line:
+                                                    if not (line := tf.readline()):
                                                         break
                                                     line = tuple(decodeZipTxtLine(line).split('|'))
                                                     if line[1] == 'PDF':
@@ -4708,8 +4662,7 @@ class ChloeAI:
                     with zf.open('_alia_dosieroj.txt') as tf:
                         found_extensions[used_name] = {}
                         while True:
-                            entity = tf.readline()
-                            if not entity:
+                            if not (entity := tf.readline()):
                                 break
                             entity = decodeZipTxtLine(entity).split('|')[0]
                             if '.' in entity:
@@ -4730,8 +4683,7 @@ class ChloeAI:
                 with ZipFile(f'{self.db_path}/{current_db_name}.zip') as zf:
                     with zf.open('_alia_dosieroj.txt') as tf:
                         while True:
-                            line = tf.readline()
-                            if not line:
+                            if not (line := tf.readline()):
                                 break
                             line = decodeZipTxtLine(line).split('|')
                             # modified date, size in bytes, md5 checksum
@@ -4759,8 +4711,7 @@ class ChloeAI:
                                     with ZipFile(f'{self.db_path}/{other_db_name}.zip') as zf:
                                         with zf.open('_alia_dosieroj.txt') as tf:
                                             while True:
-                                                line = tf.readline()
-                                                if not line:
+                                                if not (line := tf.readline()):
                                                     break
                                                 line = decodeZipTxtLine(line).split('|')
                                                 if '.' in line[0] and not f'{other_db_name}|{line[0]}' in checked:
@@ -4797,8 +4748,7 @@ class ChloeAI:
                                     with ZipFile(f'{self.db_path}/{other_db_name}.zip') as zf:
                                         with zf.open('_alia_dosieroj.txt') as tf:
                                             while True:
-                                                line = tf.readline()
-                                                if not line:
+                                                if not (line := tf.readline()):
                                                     break
                                                 line = decodeZipTxtLine(line).split('|')
                                                 if not '.' in line[0] and not f'{other_db_name}|{line[0]}' in checked:
@@ -4824,8 +4774,7 @@ class ChloeAI:
                     alia_found_duplicates[n][x] = "%s\\%s" % (self.path_pointer[alia_found_duplicates[n][x][:alia_found_duplicates[n][x].find('|')]].replace('/','\\'),alia_found_duplicates[n][x][alia_found_duplicates[n][x].find('|')+1:])
                 alia_found_duplicates[n] = tuple(alia_found_duplicates[n])
 
-        if self.chloe_vocalization:
-            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
         if return_tuple or save_to_file:
             for n in range(len(found_duplicates)):
@@ -4844,7 +4793,7 @@ class ChloeAI:
 
     def getTotalRefSize(self, check_type : str | tuple[str] | list[str] | set[str] = 'any', include_other_entities : bool = False, digi_info_unit : str = "bytes", relevant_decimals : int = 8, rounding : bool = False, return_integer : bool = False, terminal_progress_display : bool = False) -> int | float:
         '''
-        The total size of actual referenced entities themselves.
+        Obtain he total size of actual referenced entities themselves.
         '''
 
         total_size = Decimal(0)
@@ -4869,16 +4818,14 @@ class ChloeAI:
                                 if '_alia_dosieroj.txt' in (items := tuple(zf.namelist())):
                                     with zf.open('_alia_dosieroj.txt') as tf:
                                         while True:
-                                            size = tf.readline()
-                                            if not size:
+                                            if not (size := tf.readline()):
                                                 break
                                             if (size := decodeZipTxtLine(size).split('|')[-1]) != '<NULL>':
                                                 total_size += Decimal(size)
                                 if '_metadata.txt' in (metadata_files :=  [item for item in items if not '/' in item and item.endswith('_metadata.txt')]):
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).split('|')
                                             match line[1]:
@@ -4892,8 +4839,7 @@ class ChloeAI:
                                         with zf.open(metadata_file) as tf:
                                             line = tf.readline()
                                             while True:
-                                                line = tf.readline()
-                                                if not line:
+                                                if not (line := tf.readline()):
                                                     break
                                                 line = decodeZipTxtLine(line)
                                                 total_size += Decimal(line[line.rfind('|')+1:])
@@ -4903,8 +4849,7 @@ class ChloeAI:
                                 if '_metadata.txt' in (metadata_files :=  [item for item in tuple(zf.namelist()) if not '/' in item and item.endswith('_metadata.txt')]):
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).split('|')
                                             match line[1]:
@@ -4917,8 +4862,7 @@ class ChloeAI:
                                         with zf.open(metadata_file) as tf:
                                             line = tf.readline()
                                             while True:
-                                                line = tf.readline()
-                                                if not line:
+                                                if not (line := tf.readline()):
                                                     break
                                                 line = decodeZipTxtLine(line)
                                                 total_size += Decimal(line[line.rfind('|')+1:])
@@ -4929,8 +4873,7 @@ class ChloeAI:
                                 if '_metadata.txt' in (items := set(zf.namelist())):
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).lower().split('|')
                                             if check_type == line[1]:
@@ -4938,8 +4881,7 @@ class ChloeAI:
                                 if '_alia_dosieroj.txt' in items:
                                     with zf.open('_alia_dosieroj.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).lower().split('|')
                                             if line[0].endswith(check_type):
@@ -4950,8 +4892,7 @@ class ChloeAI:
                                 if '_metadata.txt' in (items := set(zf.namelist())):
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).lower().split('|')
                                             if check_type == line[1]:
@@ -4963,8 +4904,7 @@ class ChloeAI:
                                 if '_alia_dosieroj.txt' in (items := set(zf.namelist())):
                                     with zf.open('_alia_dosieroj.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).split('|')
                                             if '.' in line[0]:
@@ -4973,8 +4913,7 @@ class ChloeAI:
                                 if '_metadata.txt' in items:
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).lower().split('|')
                                             if line[1] == check_type:
@@ -4985,8 +4924,7 @@ class ChloeAI:
                                 if '_metadata.txt' in set(zf.namelist()):
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).lower().split('|')
                                             if line[1] == check_type:
@@ -4998,8 +4936,7 @@ class ChloeAI:
                                 if '_metadata.txt' in (items := set(zf.namelist())):
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).lower().split('|')
                                             if check_type == line[1]:
@@ -5007,8 +4944,7 @@ class ChloeAI:
                                 if '_alia_dosieroj.txt' in items:
                                     with zf.open('_alia_dosieroj.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).lower().split('|')
                                             if line[0].endswith(check_type):
@@ -5019,8 +4955,7 @@ class ChloeAI:
                                 if '_metadata.txt' in (items := set(zf.namelist())):
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line).lower().split('|')
                                             if check_type == line[1]:
@@ -5035,8 +4970,7 @@ class ChloeAI:
                                     with zf.open(metadata_file) as tf:
                                         line = tf.readline()
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             line = decodeZipTxtLine(line)
                                             total_size += Decimal(line[line.rfind('|')+1:])
@@ -5047,8 +4981,7 @@ class ChloeAI:
                                 if '_alia_dosieroj.txt' in set(zf.namelist()):
                                     with zf.open('_alia_dosieroj.txt') as tf:
                                         while True:
-                                            size = tf.readline()
-                                            if not size:
+                                            if not (size := tf.readline()):
                                                 break
                                             if (size := decodeZipTxtLine(size).split('|')[-1]) != '<NULL>':
                                                 total_size += Decimal(size)
@@ -5075,16 +5008,14 @@ class ChloeAI:
                             if '_alia_dosieroj.txt' in (items := tuple(zf.namelist())):
                                 with zf.open('_alia_dosieroj.txt') as tf:
                                     while True:
-                                        size = tf.readline()
-                                        if not size:
+                                        if not (size := tf.readline()):
                                             break
                                         if (size := decodeZipTxtLine(size).split('|')[-1]) != '<NULL>':
                                             total_size += Decimal(size)
                             if '_metadata.txt' in (metadata_files := [item for item in items if not '/' in item and '_metadata.txt' in item]):
                                 with zf.open('_metadata.txt') as tf:
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = decodeZipTxtLine(line).lower().split('|')
                                         if line[1] in check_type:
@@ -5098,8 +5029,7 @@ class ChloeAI:
                                 with zf.open(metadata_file) as tf:
                                     line = tf.readline()
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = decodeZipTxtLine(line)
                                         total_size += Decimal(line[line.rfind('|')+1:])
@@ -5109,16 +5039,14 @@ class ChloeAI:
                             if '_alia_dosieroj.txt' in (items := tuple(zf.namelist())):
                                 with zf.open('_alia_dosieroj.txt') as tf:
                                     while True:
-                                        size = tf.readline()
-                                        if not size:
+                                        if not (size := tf.readline()):
                                             break
                                         if (size := decodeZipTxtLine(size).split('|')[-1]):
                                             total_size += Decimal(size)
                             if '_metadata.txt' in items:
                                 with zf.open('_metadata.txt') as tf:
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = decodeZipTxtLine(line).lower().split('|')
                                         if line[1] in check_type:
@@ -5135,8 +5063,7 @@ class ChloeAI:
                             if '_metadata.txt' in (metadata_files := [item for item in tuple(zf.namelist()) if not '/' in item and '_metadata.txt' in item]):
                                 with zf.open('_metadata.txt') as tf:
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = decodeZipTxtLine(line).lower().split('|')
                                         if line[1] == check_type:
@@ -5150,8 +5077,7 @@ class ChloeAI:
                                 with zf.open(metadata_file) as tf:
                                     line = tf.readline() # First line is redundant in this case.
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = decodeZipTxtLine(line)
                                         total_size += Decimal(line[line.rfind('|')+1:])
@@ -5161,8 +5087,7 @@ class ChloeAI:
                             if '_metadata.txt' in set(zf.namelist()):
                                 with zf.open('_metadata.txt') as tf:
                                     while True:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         line = decodeZipTxtLine(line).lower().split('|')
                                         if line[1] == check_type:
@@ -5175,8 +5100,7 @@ class ChloeAI:
             # invalid input.
             return 0
 
-        if self.chloe_vocalization:
-            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
 
         def totalRefSizeCal(num : Decimal, divisor : int, return_integer : bool, rounding : bool, relevant_decimals : int) -> int | float:
@@ -5290,7 +5214,7 @@ class ChloeAI:
 
     def getTotalRefNum(self, check_type : str | tuple[str] | list[str] | set[str] = 'any', size_query : str | None = None, include_other_entities : bool = False, terminal_progress_display : bool = False) -> int:
         '''
-        Number of entities in database.
+        Obtain the number of entities in database.
         '''
 
         entity_counter = 0
@@ -5321,8 +5245,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := {item for item in tuple(zf.namelist()) if not '/' in item and item.endswith("_metadata.txt")}):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                num = tf.readline()
-                                                if not num:
+                                                if not (num := tf.readline()):
                                                     break
                                                 num = int(decodeZipTxtLine(num).split('|')[4])
                                                 if any([test.range_check(num) for test in size_tester]):
@@ -5336,8 +5259,7 @@ class ChloeAI:
                                     if '_alia_dosieroj.txt' in set(zf.namelist()):
                                         with zf.open('_alia_dosieroj.txt') as tf:
                                             while True:
-                                                num = tf.readline()
-                                                if not num:
+                                                if not (num := tf.readline()):
                                                     break
                                                 num = int(decodeZipTxtLine(num).split('|')[4])
                                                 if any([test.range_check(num) for test in size_tester]):
@@ -5348,8 +5270,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := {item for item in tuple(zf.namelist()) if not '/' in item and item.endswith("_metadata.txt")}):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                num = tf.readline()
-                                                if not num:
+                                                if not (num := tf.readline()):
                                                     break
                                                 num = int(decodeZipTxtLine(num).split('|')[4])
                                                 if any([test.range_check(num) for test in size_tester]):
@@ -5366,8 +5287,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := set(zf.namelist())):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')
                                                 num = int(entity[4])
@@ -5376,8 +5296,7 @@ class ChloeAI:
                                     if '_alia_dosieroj.txt' in items:
                                         with zf.open('_alia_dosieroj.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')
                                                 num = int(entity[4])
@@ -5389,8 +5308,7 @@ class ChloeAI:
                                     if '_metadata.txt' in set(zf.namelist()):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')
                                                 num = int(entity[4])
@@ -5403,8 +5321,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := set(zf.namelist())):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')
                                                 num = int(entity[4])
@@ -5413,8 +5330,7 @@ class ChloeAI:
                                     if '_alia_dosieroj.txt' in items:
                                         with zf.open('_alia_dosieroj.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')
                                                 num = int(entity[4])
@@ -5426,8 +5342,7 @@ class ChloeAI:
                                     if '_metadata.txt' in set(zf.namelist()):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity.endswith('_docx'):
@@ -5439,8 +5354,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := set(zf.namelist())):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')
                                                 num = int(entity[4])
@@ -5449,8 +5363,7 @@ class ChloeAI:
                                     if '_alia_dosieroj.txt' in items:
                                         with zf.open('_alia_dosieroj.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')
                                                 num = int(entity[4])
@@ -5462,8 +5375,7 @@ class ChloeAI:
                                     if '_metadata.txt' in set(zf.namelist()):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity[entity.rfind('_')+1:] in self.image_types:
@@ -5477,8 +5389,7 @@ class ChloeAI:
                             with ZipFile(f'{self.db_path}/{used_name}.zip') as zf:
                                 if '_alia_dosieroj.txt' in set(zf.namelist()):
                                     with zf.open('_alia_dosieroj.txt') as tf:
-                                        num = tf.readline()
-                                        if not num:
+                                        if not (num := tf.readline()):
                                             break
                                         num = int(decodeZipTxtLine(num).split('|')[4])
                                         if any([test.range_check(num) for test in size_tester]):
@@ -5489,8 +5400,7 @@ class ChloeAI:
                                 with ZipFile(f'{self.db_path}/{used_name}.zip') as zf:
                                     if '_alia_dosieroj.txt' in set(zf.namelist()):
                                         with zf.open('_alia_dosieroj.txt') as tf:
-                                            num = tf.readline()
-                                            if not num:
+                                            if not (num := tf.readline()):
                                                 break
                                             num = int(decodeZipTxtLine(num).split('|')[4])
                                             if any([test.range_check(num) for test in size_tester]):
@@ -5506,8 +5416,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := {item for item in tuple(zf.namelist()) if not '/' in item and item.endswith("_metadata.txt")}):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                line = tf.readline()
-                                                if not line:
+                                                if not (line := tf.readline()):
                                                     break
                                                 entity_counter += 1
                                         items.remove('_metadata.txt')
@@ -5519,8 +5428,7 @@ class ChloeAI:
                                     if '_alia_dosieroj.txt' in set(zf.namelist()):
                                         with zf.open('_alia_dosieroj.txt') as tf:
                                             while True:
-                                                line = tf.readline()
-                                                if not line:
+                                                if not (line := tf.readline()):
                                                     break
                                                 entity_counter += 1
                         else:
@@ -5529,8 +5437,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := {item for item in tuple(zf.namelist()) if not '/' in item and item.endswith("_metadata.txt")}):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                line = tf.readline()
-                                                if not line:
+                                                if not (line := tf.readline()):
                                                     break
                                                 entity_counter += 1
                                         items.remove('_metadata.txt')
@@ -5545,8 +5452,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := set(zf.namelist())):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity.endswith(f'_{check_type}'):
@@ -5554,8 +5460,7 @@ class ChloeAI:
                                     if '_alia_dosieroj.txt' in items:
                                         with zf.open('_alia_dosieroj.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity.endswith(f'.{check_type}'):
@@ -5566,8 +5471,7 @@ class ChloeAI:
                                     if '_metadata.txt' in set(zf.namelist()):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity.endswith(f'_{check_type}'):
@@ -5579,8 +5483,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := set(zf.namelist())):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity.endswith('_docx'):
@@ -5588,8 +5491,7 @@ class ChloeAI:
                                     if '_alia_dosieroj.txt' in items:
                                         with zf.open('_alia_dosieroj.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity.endswith('.docx'):
@@ -5600,8 +5502,7 @@ class ChloeAI:
                                     if '_metadata.txt' in set(zf.namelist()):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity.endswith('_docx'):
@@ -5613,8 +5514,7 @@ class ChloeAI:
                                     if '_metadata.txt' in (items := set(zf.namelist())):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity[entity.rfind('_')+1:] in self.image_types:
@@ -5622,8 +5522,7 @@ class ChloeAI:
                                     if '_alia_dosieroj.txt' in items:
                                         with zf.open('_alia_dosieroj.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity[entity.rfind('.')+1:] in self.image_types:
@@ -5634,8 +5533,7 @@ class ChloeAI:
                                     if '_metadata.txt' in set(zf.namelist()):
                                         with zf.open('_metadata.txt') as tf:
                                             while True:
-                                                entity = tf.readline()
-                                                if not entity:
+                                                if not (entity := tf.readline()):
                                                     break
                                                 entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                                 if entity[entity.rfind('_')+1:] in self.image_types:
@@ -5649,8 +5547,7 @@ class ChloeAI:
                             with ZipFile(f'{self.db_path}/{used_name}.zip') as zf:
                                 if '_alia_dosieroj.txt' in set(zf.namelist()):
                                     with zf.open('_alia_dosieroj.txt') as tf:
-                                        line = tf.readline()
-                                        if not line:
+                                        if not (line := tf.readline()):
                                             break
                                         entity_counter += 1
                     case _:
@@ -5659,8 +5556,7 @@ class ChloeAI:
                                 with ZipFile(f'{self.db_path}/{used_name}.zip') as zf:
                                     if '_alia_dosieroj.txt' in set(zf.namelist()):
                                         with zf.open('_alia_dosieroj.txt') as tf:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             entity_counter += 1
                         else:
@@ -5695,8 +5591,7 @@ class ChloeAI:
                                 if '_metadata.txt' in (items := {thing for thing in tuple(zf.namelist()) if not '/' in thing}):
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = decodeZipTxtLine(entity).lower().split('|')
                                             num = int(entity[4])
@@ -5705,8 +5600,7 @@ class ChloeAI:
                                 if '_alia_dosieroj.txt' in items:
                                     with zf.open('_alia_dosieroj.txt') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = decodeZipTxtLine(entity).lower().split('|')
                                             num = int(entity[4])
@@ -5721,8 +5615,7 @@ class ChloeAI:
                                 if '_alia_dosieroj.txt' in set(zf.namelist()):
                                     with zf.open('_alia_dosieroj.txt') as tf:
                                         while True:
-                                            num = tf.readline()
-                                            if not num:
+                                            if not (num := tf.readline()):
                                                 break
                                             num = int(decodeZipTxtLine(num).split('|')[4])
                                             if any([test.range_check(num) for test in size_tester]):
@@ -5733,8 +5626,7 @@ class ChloeAI:
                             if '_metadata.txt' in (items := {thing for thing in tuple(zf.namelist()) if not '/' in thing}):
                                 with zf.open('_metadata.txt') as tf:
                                     while True:
-                                        entity = tf.readline()
-                                        if not entity:
+                                        if not (entity := tf.readline()):
                                             break
                                         entity = decodeZipTxtLine(entity).lower().split('|')
                                         num = int(entity[4])
@@ -5751,8 +5643,7 @@ class ChloeAI:
                                 if '_metadata.txt' in (items := {thing for thing in tuple(zf.namelist()) if not '/' in thing}):
                                     with zf.open('_metadata.txt') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                             if entity[entity.rfind('_')+1:] in check_type:
@@ -5760,8 +5651,7 @@ class ChloeAI:
                                 if '_alia_dosieroj.txt' in items:
                                     with zf.open('_alia_dosieroj.txt') as tf:
                                         while True:
-                                            entity = tf.readline()
-                                            if not entity:
+                                            if not (entity := tf.readline()):
                                                 break
                                             entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                             if entity[entity.rfind('.')+1:] in check_type:
@@ -5775,8 +5665,7 @@ class ChloeAI:
                                 if '_alia_dosieroj.txt' in set(zf.namelist()):
                                     with zf.open('_alia_dosieroj.txt') as tf:
                                         while True:
-                                            line = tf.readline()
-                                            if not line:
+                                            if not (line := tf.readline()):
                                                 break
                                             entity_counter += 1
                 else:
@@ -5785,8 +5674,7 @@ class ChloeAI:
                             if '_metadata.txt' in (items := {thing for thing in tuple(zf.namelist()) if not '/' in thing}):
                                 with zf.open('_metadata.txt') as tf:
                                     while True:
-                                        entity = tf.readline()
-                                        if not entity:
+                                        if not (entity := tf.readline()):
                                             break
                                         entity = decodeZipTxtLine(entity).lower().split('|')[0]
                                         if entity[entity.rfind('_')+1:] in check_type:
@@ -5797,7 +5685,6 @@ class ChloeAI:
         else:
             return 0
 
-        if self.chloe_vocalization:
-            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
         return entity_counter
