@@ -138,11 +138,11 @@ Parameters:
 
 
 
-**log\_cfb\_changes** (*Boolean*) - This parameter only comes into effect if **auto\_update\_database** is True. This allows a log file listing source files that have been changed and/or any directories that have been removed. By default, this is False. These log files will be stored in a dedicated folder in the database called "\_change\_logs".
+**log\_cfb\_changes** (*Boolean*) - UNIMPLEMENTED. This parameter only comes into effect if **auto\_update\_database** is True. This allows a log file listing source files that have been changed and/or any directories that have been removed. By default, this is False. These log files will be stored in a dedicated folder in the database called "\_change\_logs".
 
 
 
-**num\_previous\_logs** (*Integer*) - This parameter only comes into effect if **auto\_update\_database** is True. This dictates the number of logs that are stored for database. By default, this is 32.
+**num\_previous\_logs** (*Integer*) - UNIMPLEMENTED. This parameter only comes into effect if **auto\_update\_database** is True. This dictates the number of logs that are stored for database. By default, this is 32.
 
 
 
@@ -184,11 +184,11 @@ Parameters:
 
 
 
-**log\_changes** (*Boolean*) - This allows a log file listing source files that have been changed and/or any directories that have been removed to be generated. By default, this is False. These log files will be stored in a dedicated folder in the database called "\_change\_logs".
+**log\_changes** (*Boolean*) - UNIMPLEMENTED. This allows a log file listing source files that have been changed and/or any directories that have been removed to be generated. By default, this is False. These log files will be stored in a dedicated folder in the database called "\_change\_logs".
 
 
 
-**num\_previous\_logs** (*Integer*) - This dictates the number of logs that are stored for database. By default, this is 32.
+**num\_previous\_logs** (*Integer*) - UNIMPLEMENTED. This dictates the number of logs that are stored for database. By default, this is 32.
 
 
 
@@ -482,11 +482,11 @@ If you understand how SQL works, the same logic applies here with the following 
 
 
 
-**output\_name** (*String* or *NoneType*) - This parameter only comes into effect if **save\_to\_file** is True. This allows the output results file to have a specified name. If a file of the same name already exists in output\_location or the same **output\_file\_type**, a random string of characters will be appended to the end of the inputted output\_name to not overwrite any pre-existing file unless **overwrite\_existing\_output** is True. If nothing is given, it will generate a templated name for the output file. By default, this is None.
+**output\_name** (*String* or *NoneType*) - This parameter only comes into effect if **save\_to\_file** is True. This allows the output results file to have a specified name. If a file of the same name already exists in output\_location or the same **output\_file\_type**, a random string of characters will be appended to the end of the inputted output\_name to not overwrite any pre-existing file unless **overwriteOutput** is True. If nothing is given, it will generate a templated name for the output file. Unaccepted characters for file names file automatically be removed. By default, this is None.
 
 
 
-**overwrite\_existing\_output** (*Boolean*) - This parameter only comes into effect if **save\_to\_file** is True. If True, if a pre-existing Excel file, text file, or CSV file already exists at the specified **output\_location**, it will be overwritten. By default, this is False.
+**overwriteOutput** (*Boolean*) - This parameter only comes into effect if **save\_to\_file** is True. If True, if a pre-existing Excel file, text file, or CSV file already exists at the specified **output\_location**, it will be overwritten. By default, this is False.
 
 
 
@@ -506,15 +506,15 @@ If you understand how SQL works, the same logic applies here with the following 
 
 
 
-**force\_file\_generation** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If, for whatever reason, Chloe\_Felina cannot remove the file it is supposed to be ovewritting as well as there already being files of a different output format unable to be used because they already exist at the **output\_location**, a new output file will be generated instead of overwritting the pre-existing one appending a random string of 8 characters to the end of the name. If False and no alternative output file format can be used, no output file will be generated.
+**force\_file\_generation** (*Boolean*) - This parameter only comes into effect if **overwriteOutput** is True. If, for whatever reason, Chloe\_Felina cannot remove the file it is supposed to be ovewritting as well as there already being files of a different output format unable to be used because they already exist at the **output\_location**, a new output file will be generated instead of overwritting the pre-existing one appending a random string of 8 characters to the end of the name. If False and no alternative output file format can be used, no output file will be generated.
 
 
 
-**input\_to\_continue** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If a different file format is used due to being unable to overwrite a pre-existing file for whatever reason, The user will be prompted to hit ENTER/RETURN on one's keyboard in order to allow Chloe\_Felina to continue its execution. This is to allow the user to explicitly know that an alternative output file had be generated instead of the designated one. By default, this is False.
+**input\_to\_continue** (*Boolean*) - This parameter only comes into effect if **overwriteOutput** is True. If a different file format is used due to being unable to overwrite a pre-existing file for whatever reason, The user will be prompted to hit ENTER/RETURN on one's keyboard in order to allow Chloe\_Felina to continue its execution. This is to allow the user to explicitly know that an alternative output file had be generated instead of the designated one. By default, this is False.
 
 
 
-**grace\_timer** (*Integer*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. This determines in seconds the amount of time the user is granted to close the program/application that is preventing the designated output file from being overwritten. By default, this is 120.
+**grace\_timer** (*Integer*) - This parameter only comes into effect if **overwriteOutput** is True. This determines in seconds the amount of time the user is granted to close the program/application that is preventing the designated output file from being overwritten. By default, this is 120.
 
 
 
@@ -570,11 +570,11 @@ Parameters:
 
 
 
-**output\_name** (*String* or *NoneType*) - This parameter only comes into effect if **save\_to\_file** is True. This designates what the name of the output file, minus the extension suffix, will be when generated. By default, this is None.
+**output\_name** (*String* or *NoneType*) - This parameter only comes into effect if **save\_to\_file** is True. This designates what the name of the output file, minus the extension suffix, will be when generated. Unaccepted characters for file names will automatically be removed. By default, this is None.
 
 
 
-**overwriting\_existing\_output** (*Boolean*) - This parameter only comes into effect if **save\_to\_file** is True. This allows the overwriting of any pre-existing file of the same name and file extension at the designated **output\_location** (or the current user's Documents folder) to be overwritten. If False and a file of the same name and file extension is found in the **output\_location** (or the current user's Documents folder), a random string of characters will be appended to the output file's name. By default, this is False.
+**overwriteOutput** (*Boolean*) - This parameter only comes into effect if **save\_to\_file** is True. This allows the overwriting of any pre-existing file of the same name and file extension at the designated **output\_location** (or the current user's Documents folder) to be overwritten. If False and a file of the same name and file extension is found in the **output\_location** (or the current user's Documents folder), a random string of characters will be appended to the output file's name. By default, this is False.
 
 
 
@@ -594,15 +594,15 @@ Parameters:
 
 
 
-**force\_file\_generation** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If, for whatever reason, Chloe\_Felina cannot remove the file it is supposed to be ovewritting as well as there already being files of a different output format unable to be used because they already exist at the **output\_location**, a new output file will be generated instead of overwritting the pre-existing one appending a random string of 8 characters to the end of the name. If False and no alternative output file format can be used, no output file will be generated.
+**force\_file\_generation** (*Boolean*) - This parameter only comes into effect if **overwriteOutput** is True. If, for whatever reason, Chloe\_Felina cannot remove the file it is supposed to be ovewritting as well as there already being files of a different output format unable to be used because they already exist at the **output\_location**, a new output file will be generated instead of overwritting the pre-existing one appending a random string of 8 characters to the end of the name. If False and no alternative output file format can be used, no output file will be generated.
 
 
 
-**input\_to\_continue** (*Boolean*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. If a different file format is used due to being unable to overwrite a pre-existing file for whatever reason, The user will be prompted to hit ENTER/RETURN on one's keyboard in order to allow Chloe\_Felina to continue its execution. This is to allow the user to explicitly know that an alternative output file had be generated instead of the designated one. By default, this is False.
+**input\_to\_continue** (*Boolean*) - This parameter only comes into effect if **overwriteOutput** is True. If a different file format is used due to being unable to overwrite a pre-existing file for whatever reason, The user will be prompted to hit ENTER/RETURN on one's keyboard in order to allow Chloe\_Felina to continue its execution. This is to allow the user to explicitly know that an alternative output file had be generated instead of the designated one. By default, this is False.
 
 
 
-**grace\_timer** (*Integer*) - This parameter only comes into effect if **overwrite\_existing\_output** is True. This determines in seconds the amount of time the user is granted to close the program/application that is preventing the designated output file from being overwritten. By default, this is 120.
+**grace\_timer** (*Integer*) - This parameter only comes into effect if **overwriteOutput** is True. This determines in seconds the amount of time the user is granted to close the program/application that is preventing the designated output file from being overwritten. By default, this is 120.
 
 
 
