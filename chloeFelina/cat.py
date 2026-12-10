@@ -176,6 +176,7 @@ class ChloeAI:
         self.known_image_types = {'art','avif','blp','bmp','bti','c4','cals','cit','cpt','clip','cpl','dds','dib','djvu','egt','exif','gif','flif','grf','icns','heif','heic','ico','iff','ilbm','lbm','jng','jbig','jpeg','jpg','jfif','jp2','jai','jaic','jar','jd','jfm','jls','jnft','jpp','jrf','jps','jsy','jxl','jxr','jxs','jxt','kra','lbm','max','miff','mng','msp','nef','nitf','otb','pbm','pc1','pc2','pc3','pcf','pcx','pdd','pdn','pgf','pgm','pi1','pi2','pi3','pict','pct','png','pnj','pnm','pns','ppm','psb','psd','psp','px','pxm','pxr','pxz','qfx','qoi','rle','sct','sgi','rgb','int','bw','tga','targa','icb','vda','vst','pix','tiff','tif','vtf','webp','xbm','xcf','xpm','zif','cr2','dng','raw'}
 
         self.acceptable_chars = set(printable[:-5])
+        self.null_vals = {None,'',0}
 
         self.crintum_obfuscation = crintum_obfuscation
         self.database_name = database_name[:]
@@ -459,9 +460,9 @@ class ChloeAI:
 
             return None
 
-        if gen_backup_iterations:
-            if not exists(f'{self.db_path}/_updateCFB_logger'):
-                mkdir(f'{self.db_path}/_updateCFB_logger')
+        # if gen_backup_iterations:
+        #     if not exists(f'{self.db_path}/_updateCFB_logger'):
+        #         mkdir(f'{self.db_path}/_updateCFB_logger')
 
 
         if win32api_imported:
@@ -566,7 +567,7 @@ class ChloeAI:
                     if not item in testing_set:
                         change_done = True
                         if log_changes:
-                            change_logger["Appended Entities"].append(f'{self.path_pointer[db_name]}/{item}')
+                            change_logger["Appended Entities"].append(f'{self.path_pointer[db_name]}\\{item}')
                         del real_info[item]
                         if not exists(f'{self.db_path}/{db_name}'):
                             self.uncompressZIP(db_name)
@@ -669,14 +670,14 @@ class ChloeAI:
                                         self.archive_alia_data(f'{ref_path}/{item}',db_name)
                 testing_set = set(real_info.keys())
                 redacted_metadata_items = set() ; redacted_image_items = set() ; redacted_alia_items = set()
-
                 for item in tuple(stored_items.keys()):
                     if not item in testing_set:
                         change_done = True
                         if log_changes:
-                            change_logger["Redacted Entities"].append(f'{self.path_pointer[db_name]}/{item}')
+                            change_logger["Redacted Entities"].append(f'{self.path_pointer[db_name]}\\{item}')
                         if not exists(f'{self.db_path}/{db_name}'):
                             self.uncompressZIP(db_name)
+                        del stored_items[item]
                         match stored_items[item][0]:
                             case 'TXT':
                                 redacted_metadata_items.add((item_name := f'{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}'))
@@ -737,172 +738,44 @@ class ChloeAI:
                                 tf.write(f'\n{new_lines[n]}')
                     else:
                         remove(f'{self.db_path}/{db_name}/_alia_dosieroj.txt')
-                # testing_set = set(stored_items.keys())
-                # alia_remove = [] ; metadata_remove = []
-                # for entity_name in tuple(real_info.keys()):
-                #     if entity_name in testing_set:
-                #         if entity_name.lower().endswith('.gdb'):
-                #             pass
-                #         elif real_info[entity_name][0] != stored_items[entity_name][1] or real_info[entity_name][1] != stored_items[entity_name][2] or real_info[entity_name][2] != stored_items[entity_name][3]:
+                # modified_items = set() ; modified_alia_items = set()
+                # for item in tuple(stored_items.keys()):
+                #     if item in testing_set:
+                #         if stored_items[item][1] != real_info[item][0] or stored_items[item][2] != real_info[item][1] or stored_items[item][3] != real_info[item][2]:
+                #             change_done = True
+                #             if log_changes:
+                #                 change_logger["Modified Entities"].append(f'{self.path_pointer[db_name]}\\{item}')
                 #             if not exists(f'{self.db_path}/{db_name}'):
                 #                 self.uncompressZIP(db_name)
-                #             change_done = True
-                #             print(entity_name)
-                #             if log_changes:
-                #                 change_logger["Modified Entities"].append(f'{ref_path}/{entity_name}')
-                #             if (extension := entity_name.lower()[entity_name.rfind('.')+1:]) == 'txt':
-                #                 if stored_items[entity_name][0] == 'ALIA':
-                #                     alia_remove.append(entity_name)
-                #                     try:
-                #                         if not self.archive_txt_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                 else:
-                #                     metadata_remove.append(f'{entity_name[:entity_name.rfind(".")]}_{entity_name[entity_name.rfind(".")+1:]}')
-                #                     remove(f'{self.db_path}/{db_name}/_txt_files/{entity_name[:entity_name.rfind(".")]}_{entity_name[entity_name.rfind(".")+1:]}.txt')
-                #                     try:
-                #                         if not self.archive_txt_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #             elif extension == 'log':
-                #                 if stored_items[entity_name][0] == 'ALIA':
-                #                     alia_remove.append(entity_name)
-                #                     try:
-                #                         if not self.archive_log_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                 else:
-                #                     metadata_remove.append(f'{entity_name[:entity_name.rfind(".")]}_{entity_name[entity_name.rfind(".")+1:]}')
-                #                     remove(f'{self.db_path}/{db_name}/_log_files/{entity_name[:entity_name.rfind(".")]}_{entity_name[entity_name.rfind(".")+1:]}.log')
-                #                     try:
-                #                         if not self.archive_log_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #             elif extension == 'bin':
-                #                 if stored_items[entity_name][0] == 'ALIA':
-                #                     alia_remove.append(entity_name)
-                #                     try:
-                #                         if not self.archive_bin_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                 else:
-                #                     metadata_remove.append(f"{entity_name[:entity_name.rfind('.')]}_{entity_name[entity_name.rfind('.')+1:]}")
-                #                     rmtree(f'{self.db_path}/{db_name}/{entity_name[:entity_name.rfind(".")]}_{entity_name[entity_name.rfind(".")+1:]}')
-                #                     try:
-                #                         if not self.archive_bin_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #             elif extension == 'pdf':
-                #                 if stored_items[entity_name][0] == 'ALIA':
-                #                     alia_remove.append(entity_name)
-                #                     try:
-                #                         if not self.archive_pdf_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                 else:
-                #                     metadata_remove.append(f"{entity_name[:entity_name.rfind('.')]}_{entity_name[entity_name.rfind('.')+1:]}")
-                #                     rmtree(f'{self.db_path}/{db_name}/{entity_name[:entity_name.rfind(".")]}_{entity_name[entity_name.rfind(".")+1:]}')
-                #                     try:
-                #                         if not self.archive_pdf_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #             elif extension == 'docx':
-                #                 if stored_items[entity_name][0] == 'ALIA':
-                #                     alia_remove.append(entity_name)
-                #                     try:
-                #                         if not self.archive_doc_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                 else:
-                #                     metadata_remove.append(f"{entity_name[:entity_name.rfind('.')]}_{entity_name[entity_name.rfind('.')+1:]}")
-                #                     rmtree(f'{self.db_path}/{db_name}/{entity_name[:entity_name.rfind(".")]}_{entity_name[entity_name.rfind(".")+1:]}')
-                #                     try:
-                #                         if not self.archive_doc_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #             elif extension == 'shp':
-                #                 if stored_items[entity_name][0] == 'ALIA':
-                #                     alia_remove.append(entity_name)
-                #                     try:
-                #                         if not self.archive_shp_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                 else:
-                #                     metadata_remove.append(f"{entity_name[:entity_name.rfind('.')]}_{entity_name[entity_name.rfind('.')+1:]}")
-                #                     rmtree(f'{self.db_path}/{db_name}/{entity_name[:entity_name.rfind(".")]}_{entity_name[entity_name.rfind(".")+1:]}')
-                #                     try:
-                #                         if not self.archive_shp_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #             elif extension in self.image_types:
-                #                 if stored_items[entity_name][0] == 'ALIA':
-                #                     alia_remove.append(entity_name)
-                #                     try:
-                #                         if not self.archive_img_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                 else:
-                #                     metadata_remove.append(f"{entity_name[:entity_name.rfind('.')]}_{entity_name[entity_name.rfind('.')+1:]}")
-                #                     remove(f"{self.db_path}/{db_name}/_images/{entity_name[:entity_name.rfind('.')]}_{entity_name[entity_name.rfind('.')+1:]}.txt")
-                #                     try:
-                #                         if not self.archive_img_data(f'{ref_path}/{entity_name}',db_name):
-                #                             self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #                     except Exception:
-                #                         self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #             elif not '.' in entity_name or not extension in self.valid_extensions:
-                #                 # ALIA
-                #                 alia_remove.append(entity_name)
-                #                 self.archive_alia_data(f'{ref_path}/{entity_name}',db_name)
-                #
-                # if len((alia_remove := tuple(alia_remove))):
-                #     print(str(alia_remove))
-                #     return None
-                #     alia_lines = tuple([line.rstrip('\n') for line in tuple(open(f'{self.db_path}/{db_name}/_alia_dosieroj.txt',encoding='utf-8').readlines())])
-                #     entity_list = [] ; entity_info = []
-                #     for line in alia_lines:
-                #         items = tuple(line.split('|'))
-                #         entity_list.append(items[0])
-                #         entity_info.append(items[1:])
-                #     for alia in alia_remove:
-                #         entity_list.pop((first_index := entity_list.index(alia)))
-                #         entity_info.pop(first_index)
-                #     entity_info = tuple(entity_info)
-                #     if len((entity_list := tuple(entity_list))):
-                #         with open(f'{self.db_path}/{db_name}/_alia_dosieroj.txt','w',encoding='utf-8') as tf:
-                #             tf.write('%s|%s' % (entity_list[0],'|'.join(entity_info[0])))
-                #             for n in range(1,len(entity_list)):
-                #                 tf.write("\n%s|%s" % (entity_list[n],'|'.join(entity_info[n])))
-                #     del entity_list ; del entity_info
-                # if len((metadata_remove := tuple(metadata_remove))):
-                #     metadata_lines = tuple([line.rstrip('\n') for line in tuple(open(f'{self.db_path}/{db_name}/_metadata.txt',encoding='utf-8').readlines())])
-                #     entity_list = [] ; entity_info = []
-                #     for line in metadata_lines:
-                #         items = tuple(line.split('|'))
-                #         entity_list.append(items[0])
-                #         entity_info.append(items[1:])
-                #     for item in metadata_remove:
-                #         entity_list.pop((first_index := entity_list.index(item)))
-                #         entity_info.pop(first_index)
-                #     entity_info = tuple(entity_info)
-                #     if len((entity_list := tuple(entity_list))):
-                #         with open(f'{self.db_path}/{db_name}/_metadata.txt','w',encoding='utf-8') as tf:
-                #             tf.write('%s|%s' % (entity_list[0],'|'.join(entity_info[0])))
-                #             for n in range(1,len(entity_list)):
-                #                 tf.write("\n%s|%s" % (entity_list[n],'|'.join(entity_info[n])))
-                #     del entity_list ; del entity_info
+                #             match stored_items[item][0]:
+                #                 case 'TXT':
+                #                     remove('%s/%s/_txt_files/%s_%s.txt' % (self.db_path,db_name,item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                     modified_items.add("%s_%s" % (item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                 case 'LOG':
+                #                     remove('%s/%s/_log_files/%s_%s.log' % (self.db_path,db_name,item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                     modified_items.add("%s_%s" % (item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                 case 'DOC':
+                #                     rmtree('%s/%s/%s_%s' % (self.db_path,db_name,item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                     modified_items.add("%s_%s" % (item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                 case 'PDF':
+                #                     rmtree('%s/%s/%s_%s' % (self.db_path,db_name,item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                     modified_items.add("%s_%s" % (item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                 case 'SHP':
+                #                     remove('%s/%s/_shp_files/%s_%s.txt' % (self.db_path,db_name,item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                     modified_items.add("%s_%s" % (item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                 case 'GDB':
+                #                     rmtree('%s/%s/%s_%s' % (self.db_path,db_name,item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                     remove('%s/%s/%s_%s_metadata.txt' % (self.db_path,db_name,item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                     modified_items.add("%s_%s" % (item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                 case 'IMG':
+                #                     remove('%s/%s/_images/%s_%s.txt' % (self.db_path,db_name,item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                     modified_items.add("%s_%s" % (item[:item.rfind('.')],item[item.rfind('.')+1:]))
+                #                 case _:
+                #                     modified_alia_items.add(item)
+                # if len(modified_items):
+                #     pass
+                # if len(modified_alia_items):
+                #     pass
                 if exists(f'{self.db_path}/{db_name}'):
                     if not len(listdir(f'{self.db_path}/{db_name}')):
                         try:
@@ -915,32 +788,32 @@ class ChloeAI:
                         remove(f'{self.db_path}/{db_name}.zip')
                         self.compressToZIP(db_name)
 
-        if log_changes:
-            completion_time_str = str(datetime.now())
+        # if log_changes:
+        #     completion_time_str = str(datetime.now())
 
         if change_done and clear_search_update:
             self.clearSearchQueryMemory()
 
-        if change_done and log_changes:
-
-            if '.' in (completion_time_str := completion_time_str.replace(":","_")):
-                # fractional/decimal seconds are not needed
-                completion_time_str = completion_time_str[:completion_time_str.rfind('.')]
-            change_findings = []
-            for change_type in tuple(change_logger.keys()):
-                if len(change_logger[change_type]):
-                    for item in change_logger[change_type]:
-                        change_findings.append(f"{item}|{change_type}")
-            del change_logger
-            change_findings = tuple(change_findings)
-            if not exists(f'{self.db_path}/_updateCFB_logger'):
-                mkdir(f'{self.db_path}/_updateCFB_logger')
-                with open(f'{self.db_path}/_updateCFB_logger/{completion_time_str}.txt','w',encoding='utf-8') as tf:
-                    tf.write(change_findings[0])
-                    for n in range(1,len(change_findings)):
-                        tf.write(f'\n{change_findings[n]}')
-            else:
-                pass
+        # if change_done and log_changes:
+        #
+        #     if '.' in (completion_time_str := completion_time_str.replace(":","_")):
+        #         # fractional/decimal seconds are not needed
+        #         completion_time_str = completion_time_str[:completion_time_str.rfind('.')]
+        #     change_findings = []
+        #     for change_type in tuple(change_logger.keys()):
+        #         if len(change_logger[change_type]):
+        #             for item in change_logger[change_type]:
+        #                 change_findings.append(f"{item}|{change_type}")
+        #     del change_logger
+        #     change_findings = tuple(change_findings)
+        #     if not exists(f'{self.db_path}/_updateCFB_logger'):
+        #         mkdir(f'{self.db_path}/_updateCFB_logger')
+        #         with open(f'{self.db_path}/_updateCFB_logger/{completion_time_str}.txt','w',encoding='utf-8') as tf:
+        #             tf.write(change_findings[0])
+        #             for n in range(1,len(change_findings)):
+        #                 tf.write(f'\n{change_findings[n]}')
+        #     else:
+        #         pass
 
         if terminal_progress_display:
             sys_clear()
@@ -1733,8 +1606,6 @@ class ChloeAI:
 
     def archive_doc_data(self, doc_path : str, archive_db_name : str) -> bool:
 
-        nulls = {"",0,None}
-
         if (baseline_metadata := getBaselineMetadata(doc_path)) is None:
             return False
 
@@ -1745,41 +1616,41 @@ class ChloeAI:
         try:
             word_doc = Document(doc_path)
             props = word_doc.core_properties
-            if not (meta_item := props.title) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := props.title) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
-            if not (meta_item := props.author) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := props.author) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
-            if not (meta_item := props.subject) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := props.subject) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
-            if not (meta_item := props.identifier) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := props.identifier) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
-            if not (meta_item := props.language) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := props.language) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
-            if not (meta_item := props.category) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := props.category) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
-            if not (meta_item := props.keywords) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := props.keywords) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
-            if not (meta_item := props.revision) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := props.revision) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
-            if not (meta_item := props.version) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := props.version) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
             metadata_info = tuple(metadata_info)
         except Exception:
             try:
                 word_doc = docx2(doc_path)
                 props = word_doc.core_properties
-                if not (meta_item := props['title']) in nulls: metadata_info.append(metaStr(meta_item))
+                if not (meta_item := props['title']) in self.null_vals: metadata_info.append(metaStr(meta_item))
                 else: metadata_info.append("<NULL>")
-                if not (meta_item := props["creator"]) in nulls: metadata_info.append(metaStr(meta_item))
+                if not (meta_item := props["creator"]) in self.null_vals: metadata_info.append(metaStr(meta_item))
                 else: metadata_info.append("<NULL>")
-                if not (meta_item := props["subject"]) in nulls: metadata_info.append(metaStr(meta_item))
+                if not (meta_item := props["subject"]) in self.null_vals: metadata_info.append(metaStr(meta_item))
                 else: metadata_info.append("<NULL>")
                 metadata_info.append("<NULL>") # unable to determine indentifier
                 metadata_info.append("<NULL>") # unable to determine language
                 metadata_info.append("<NULL>") # unable to determine category
-                if not (meta_item := props["keywords"]) in nulls: metadata_info.append(metaStr(meta_item))
+                if not (meta_item := props["keywords"]) in self.null_vals: metadata_info.append(metaStr(meta_item))
                 else: metadata_info.append("<NULL>")
-                if not (meta_item := props["revision"]) in nulls: metadata_info.append(metaStr(meta_item))
+                if not (meta_item := props["revision"]) in self.null_vals: metadata_info.append(metaStr(meta_item))
                 else: metadata_info.append("<NULL>")
                 metadata_info.append("<NULL>") # unable to determine version
             except Exception:
@@ -1888,8 +1759,6 @@ class ChloeAI:
 
     def archive_pdf_data(self, pdf_path : str, archive_db_name : str) -> bool:
 
-        nulls = {"",0,None}
-
         if (baseline_metadata := getBaselineMetadata(pdf_path)) is None:
             return False
 
@@ -1901,15 +1770,15 @@ class ChloeAI:
             return False
         metadata_info = []
         if not (meta_pdf := reader.metadata) is None:
-            if not (meta_item := meta_pdf.title) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := meta_pdf.title) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
-            if not (meta_item := meta_pdf.author) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := meta_pdf.author) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append("<NULL>")
-            if not (meta_item := meta_pdf.creator) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := meta_pdf.creator) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append('<NULL>')
-            if not (meta_item := meta_pdf.producer) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := meta_pdf.producer) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append('<NULL>')
-            if not (meta_item := meta_pdf.subject) in nulls: metadata_info.append(metaStr(meta_item))
+            if not (meta_item := meta_pdf.subject) in self.null_vals: metadata_info.append(metaStr(meta_item))
             else: metadata_info.append('<NULL>')
             del meta_item
         else:
@@ -1934,7 +1803,7 @@ class ChloeAI:
             except Exception:
                 # All pages have been iterated or unable to be read.
                 break
-            if not (txt := pdf_info.extract_text()) in nulls:
+            if not (txt := pdf_info.extract_text()) in self.null_vals:
                 while '\n\n' in txt:
                     txt = txt.replace('\n\n','\n')
                 txt = txt.split('\n')
@@ -2085,7 +1954,7 @@ class ChloeAI:
             for row in arcpy.da.SearchCursor(shapefile_name,fields):
                 temp_list = []
                 for item in [row[n] for n in ranger]:
-                    if item is None:
+                    if item in self.null_vals:
                         temp_list.append("<Null>")
                     elif item == '<Null>':
                         temp_list.append('"<Null>"')
@@ -2095,7 +1964,10 @@ class ChloeAI:
                         temp_item = temp_item.strip()
                         while '  ' in temp_item:
                             temp_item = temp_item.replace('  ',' ')
-                        temp_list.append(temp_item)
+                        if temp_item == '':
+                            temp_list.append("<Null>")
+                        else:
+                            temp_list.append(temp_item)
                 item_info[row[0]] = '|'.join(tuple(temp_list))
                 # item_info[row[0]] = '|'.join(tuple(["<Null>" if item is None else '"<Null>"' if item == '<Null>' else str(item).replace("\n"," ") for item in [row[n] for n in ranger]]))
         else:
@@ -2111,7 +1983,7 @@ class ChloeAI:
             for row in arcpy.da.SearchCursor(temp_shp,alter_fields):
                 temp_list = []
                 for item in [row[n] for n in ranger]:
-                    if item is None:
+                    if item in self.null_vals:
                         temp_list.append("<Null>")
                     elif item == '<Null>':
                         temp_list.append('"<Null>"')
@@ -2121,7 +1993,10 @@ class ChloeAI:
                         temp_item = temp_item.strip()
                         while '  ' in temp_item:
                             temp_item = temp_item.replace('  ',' ')
-                        temp_list.append(temp_item)
+                        if temp_item == '':
+                            temp_list.append('<Null>')
+                        else:
+                            temp_list.append(temp_item)
                 item_info[row[0]] = '|'.join(tuple(temp_list))
                 # item_info[row[0]] = '|'.join(tuple(["<Null>" if item is None else '"<Null>"' if item == '<Null>' else str(item).replace("\n"," ") for item in [row[n] for n in ranger]]))
             arcpy.management.Delete(temp_shp)
@@ -2225,7 +2100,7 @@ class ChloeAI:
                 for row in arcpy.da.SearchCursor(entity_name,fields):
                     temp_list = []
                     for item in [row[n] for n in ranger]:
-                        if item is None:
+                        if item in self.null_vals:
                             temp_list.append("<Null>")
                         elif item == '<Null>':
                             temp_list.append('"<Null>"')
@@ -2253,7 +2128,7 @@ class ChloeAI:
                 for row in arcpy.da.SearchCursor(f'{temp_gdb}/{entity_name}',alter_fields):
                     temp_list = []
                     for item in [row[n] for n in ranger]:
-                        if item is None:
+                        if item in self.null_vals:
                             temp_list.append("<Null>")
                         elif item == '<Null>':
                             temp_list.append('"<Null>"')
@@ -2263,7 +2138,10 @@ class ChloeAI:
                             temp_item = temp_item.strip()
                             while '  ' in temp_item:
                                 temp_item = temp_item.replace('  ',' ')
-                            temp_list.append(temp_item)
+                            if temp_item == '':
+                                temp_list.append("<Null>")
+                            else:
+                                temp_list.append(temp_item)
                     item_info[row[0]] = '|'.join(tuple(temp_list))
                     # item_info[row[0]] = '|'.join(tuple(["<Null>" if item is None else '"<Null>"' if item == '<Null>' else str(item).replace('\n',' ') for item in [row[n] for n in ranger]]))
             with open(f'{output_subfolder}/{dataset_name}{entity_name}.txt','w',encoding='utf-8') as tf:
@@ -2440,7 +2318,7 @@ class ChloeAI:
         return True
 
 
-    def searchQuery(self, entry_string : str, check_type : str | tuple[str] | list[str] | set[str] = 'any', size_query : str | None = None, include_entity_name : bool = True, entity_names_only : bool = False, return_tuple : bool = False, max_line_concat : int = 3, save_found_matches : bool = True, save_to_file : bool = False, output_file_type : str = 'excel', output_location : str | None = None, output_name : str | None = None, overwrite_existing_output : bool = False, csv_field_size_limit : int = 131_072, csv_delimiter : str = ',', overwrite_saved_found_matches : bool = False, terminal_progress_display : bool = False, force_file_generation : bool = True, input_to_continue : bool = False, grace_timer : int = 120) -> tuple[str] | None:
+    def searchQuery(self, entry_string : str, check_type : str | tuple[str] | list[str] | set[str] = 'any', size_query : str | None = None, include_entity_name : bool = True, entity_names_only : bool = False, return_tuple : bool = False, max_line_concat : int = 3, save_found_matches : bool = True, save_to_file : bool = False, output_file_type : str = 'excel', output_location : str | None = None, output_name : str | None = None, overwriteOutput : bool = False, csv_field_size_limit : int = 131_072, csv_delimiter : str = ',', overwrite_saved_found_matches : bool = False, terminal_progress_display : bool = False, force_file_generation : bool = True, input_to_continue : bool = False, grace_timer : int = 120) -> tuple[str] | None:
         '''
         This allows, by default, the searching for the presence of specific
         term(s) in entities with data in the database as well as the name of the
@@ -2604,7 +2482,7 @@ class ChloeAI:
                             if valid_size_query_input:
                                 found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                             if save_to_file and len((found_matches := tuple(found_matches))):
-                                genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+                                genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
                             if return_tuple:
                                 if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 return found_matches
@@ -2645,7 +2523,7 @@ class ChloeAI:
                             if valid_size_query_input:
                                 found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                             if save_to_file and len((found_matches := tuple(found_matches))):
-                                genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+                                genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
                             if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             if return_tuple:
                                 return found_matches
@@ -2776,7 +2654,7 @@ class ChloeAI:
                             if valid_size_query_input:
                                 found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                             if save_to_file and len((found_matches := tuple(found_matches))):
-                                genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+                                genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
                             if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             if return_tuple:
                                 return found_matches
@@ -3112,7 +2990,7 @@ class ChloeAI:
                         if valid_size_query_input:
                             found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                         if save_to_file and len((found_matches := tuple(found_matches))):
-                            genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+                            genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
                         if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                         if return_tuple:
                             return found_matches
@@ -3323,7 +3201,7 @@ class ChloeAI:
                         if valid_size_query_input:
                             found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                         if save_to_file and len((found_matches := tuple(found_matches))):
-                            genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+                            genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
                         if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                         if return_tuple:
                             return found_matches
@@ -3693,7 +3571,7 @@ class ChloeAI:
             found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
 
         if save_to_file and len((found_matches := tuple(found_matches))):
-            genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+            genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
 
         if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
@@ -3944,7 +3822,7 @@ class ChloeAI:
         return tuple(found_matches)
 
 
-    def findAllDuplicates(self, include_other_entities : bool = False, return_tuple : bool = False, save_to_file : bool = False, output_file_type : str = 'excel', output_location : str | None = None, output_name : str | None = None, overwrite_existing_output : bool = False, force_file_generation : bool = True, input_to_continue : bool = False, grace_timer : int = 120, csv_field_size_limit : int = 131_072, csv_delimiter : str = ',', terminal_progress_display : bool = False) -> None | tuple[tuple]:
+    def findAllDuplicates(self, include_other_entities : bool = False, return_tuple : bool = False, save_to_file : bool = False, output_file_type : str = 'excel', output_location : str | None = None, output_name : str | None = None, overwriteOutput : bool = False, force_file_generation : bool = True, input_to_continue : bool = False, grace_timer : int = 120, csv_field_size_limit : int = 131_072, csv_delimiter : str = ',', terminal_progress_display : bool = False) -> None | tuple[tuple]:
         '''
         Check items of matching type against each other and can optionally be
         outputted and viewed by the user.
@@ -4784,7 +4662,7 @@ class ChloeAI:
                 found_duplicates[n] = tuple(found_duplicates[n])
 
             if len((found_duplicates := tuple(found_duplicates + alia_found_duplicates))) and save_to_file:
-                genDuplicateFinderResultFile(found_duplicates,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwrite_existing_output,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
+                genDuplicateFinderResultFile(found_duplicates,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
             if return_tuple:
                 return found_duplicates
 
