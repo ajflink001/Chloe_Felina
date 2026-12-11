@@ -699,6 +699,7 @@ class ChloeAI:
                                 item_name = f'{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}'
                                 rmtree(f'{self.db_path}/{db_name}/{item_name}')
                                 remove(f'{self.db_path}/{db_name}/{item_name}_metadata.txt')
+                                remove(f'{self.db_path}/{db_name}/{item_name}_item_types.txt')
                             case _:
                                 # ALIA
                                 redacted_alia_items.add(item)
@@ -2025,6 +2026,11 @@ class ChloeAI:
                 with open(_metadata,'a',encoding='latin-1') as tf:
                     tf.write(f"\n{shapefile_name[:shapefile_name.rfind('.')]}_{shapefile_name[shapefile_name.rfind('.')+1:]}|SHP|{baseline_metadata}|{counter}")
 
+        if not exists((_gis_shape_ref := f'{self.db_path}/{archive_db_name}/_gis_shape_ref.txt')):
+            pass
+        else:
+            pass
+
         return True
 
 
@@ -2153,14 +2159,17 @@ class ChloeAI:
                 counter += 1
             return f'{dataset_name}{entity_name} {counter}'
 
+        gis_items_type = []
 
         for f_t in ('Point','Polyline','Polygon','Annotation'):
             if not (list_feature_classes := arcpy.ListFeatureClasses(feature_type=f_t)) is None:
                 for fc in list_feature_classes:
+                    gis_items_type.append(f"{fc}|{ft}")
                     object_counters.append(processGDBEntity(fc))
 
         if not (list_tables := arcpy.ListTables()) is None:
             for table in list_tables:
+                gis_items_type.append(f'{table}|Table')
                 object_counters.append(processGDBEntity(table))
 
         for dataset in tuple(arcpy.ListDatasets()):
@@ -2168,20 +2177,32 @@ class ChloeAI:
             for f_t in ('Point','Polyline','Polygon','Annotation'):
                 if not (list_feature_classes := arcpy.ListFeatureClasses(feature_type=f_t)) is None:
                     for fc in list_feature_classes:
+                        gis_items_type.append(f"{dataset}${fc}|{ft}")
                         object_counters.append(processGDBEntity(fc,dataset))
             if not (list_tables := arcpy.ListTables()) is None:
                 for table in arcpy.ListTables():
+                    gis_items_type.append(f"{dataset}${table}|Table")
                     object_counters.append(processGDBEntity(table,dataset))
 
         if not len(object_counters):
             rmtree(output_subfolder)
             return False
 
+        gis_items_type = tuple(gis_items_type)
+
         try:
             object_counters = '|'.join(sorted(object_counters))
         except TypeError:
             # implies a file geodatabase with empty items
             object_counters = "<|NONE|>"
+        if object_counters != '<|NONE|>':
+            with open(f'{self.db_path}/{archive_db_name}/{gdb_path[gdb_path.rfind("/")+1:gdb_path.rfind(".")]}_{gdb_path[gdb_path.rfind(".")+1:]}_item_types.txt','w',encoding='utf-8') as tf:
+                tf.write(gis_items_type[0])
+                for n in range(1,len(gis_items_type)):
+                    tf.write(f'\n{gis_items_type[n]}')
+        else:
+            with open(f'{self.db_path}/{archive_db_name}/{gdb_path[gdb_path.rfind("/")+1:gdb_path.rfind(".")]}_{gdb_path[gdb_path.rfind(".")+1:]}_item_types.txt','w',encoding='utf-8') as tf:
+                pass
         try:
             with open(f'{self.db_path}/{archive_db_name}/{gdb_path[gdb_path.rfind("/")+1:gdb_path.rfind(".")]}_{gdb_path[gdb_path.rfind(".")+1:]}_metadata.txt','w',encoding='utf-8') as tf:
                 gdb_items = tuple(gdb_files.keys())
@@ -3905,6 +3926,7 @@ class ChloeAI:
         except NameError: pass
 
         for a in iterator:
+            gdb_object_type_checker = {}
             current_db_name = db_names[a]
             current_entities = {} ; img_firstlines = {}
             with ZipFile(f'{self.db_path}/{current_db_name}.zip') as zf:
@@ -3938,6 +3960,17 @@ class ChloeAI:
                     current_entities['GDB'] = {}
                     for metadata_file in metadata_files:
                         if metadata_file.lower().endswith('_gdb_metadata.txt'):
+                            gdb_object_type_checker[metadata_file[:-13]] = {}
+                            blank_txt = True
+                            with zf.open(f"{metadata_file[:-13]}_item_types.txt") as tf:
+                                while True:
+                                    if not (line := tf.readline()):
+                                        break
+                                    line = decodeZipTxtLine(line).split('|')
+                                    blank_txt = False
+                                    gdb_object_type_checker[metadata_file[:-13]][line[0]] = line[1]
+                            if blank_txt:
+                                gdb_object_type_checker[metadata_file[:-13]] = None
                             current_entities['GDB'][metadata_file[:metadata_file.rfind('_')]] = {item[:item.rfind(" ")] : item[item.rfind(' ')+1:] for item in decodeZipTxtLine(zf.open(metadata_file).readline()).split('|')}
                     if len(current_entities['GDB'].keys()):
                         del current_entities['GDB']
@@ -3954,6 +3987,7 @@ class ChloeAI:
                     if current_entity_type == 'GDB':
                         num_current_gdbs = len((current_gdbs := tuple(current_entities[current_entity_type].keys())))
                         for b in range(num_current_gdbs-1):
+                            current_gdb_item_type = gdb_object_type_checker[current_gdbs[b]]
                             if f"{current_db_name}|{current_gdbs[b]}" in checked:
                                 checked.remove(f'{current_db_name}|{current_gdbs[b]}')
                                 continue
@@ -3962,6 +3996,8 @@ class ChloeAI:
                             found_duplicates.append([f'{current_db_name}|{current_gdbs[b]}'])
                             checked.add(f'{current_db_name}|{current_gdbs[b]}')
                             for c in range(b+1,num_current_gdbs):
+                                if current_gdb_item_type != gdb_object_type_checker[current_gdbs[c]]:
+                                    continue
                                 if f'{current_db_name}|{current_gdbs[c]}' in checked or current_gdb_num_id != '|'.join([current_entities[current_entity_type][current_gdbs[c]][gdb_item] for gdb_item in tuple(current_entities[current_entity_type][current_gdbs[c]].keys())]) or current_gdb_name_id != '|'.join([gdb_item for gdb_item in tuple(current_entities[current_entity_type][current_gdbs[c]].keys())]):
                                     continue
                                 duplicate_match = True
@@ -3992,7 +4028,7 @@ class ChloeAI:
                             for c in range(a+1,num_dbs):
                                 if not (other_db_name := db_names[c]) in type_checker['GDB'] or not other_db_name in line_num_checker[current_gdb_num_id]:
                                     continue
-                                other_entities = {}
+                                other_entities = {} ; other_gdb_item_type_checker = {}
                                 with ZipFile(f"{self.db_path}/{other_db_name}.zip") as zf2:
                                     if '_metadata.txt' in (metadata_files := [item for item in tuple(zf2.namelist()) if not '/' in item and item.endswith("_metadata.txt")]):
                                         metadata_files.remove('_metadata.txt')
@@ -4001,6 +4037,19 @@ class ChloeAI:
                                             if not metadata_file.lower().endswith('_gdb_metadata.txt'):
                                                 continue
                                             current_gdb = metadata_file[:metadata_file.rfind('_')]
+                                            other_gdb_item_type_checker[current_gdb] = {}
+                                            with zf2.open(f'{current_gdb}_item_types.txt') as tf2:
+                                                blank_txt = True
+                                                while True:
+                                                    if not (line := tf2.readline()):
+                                                        break
+                                                    line = decodeZipTxtLine(line).split('|')
+                                                    blank_txt = False
+                                                    other_gdb_item_type_checker[current_gdb][line[0]] = line[1]
+                                            if blank_txt:
+                                                other_gdb_item_type_checker[current_gdb] = None
+                                            if other_gdb_item_type_checker[current_gdb] != current_gdb_item_type:
+                                                continue
                                             if not f'{other_db_name}|{current_gdb}' in checked:
                                                 other_entities[current_gdb] = {item[:item.rfind(" ")] : item[item.rfind(" ")+1:] for item in decodeZipTxtLine(zf2.open(metadata_file).readline()).split('|')}
                                 try: del metadata_files
