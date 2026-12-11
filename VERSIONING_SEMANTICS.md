@@ -2,7 +2,7 @@ This does not follow the typical implied semantics of versioning for softwares/c
 
 The versioning format is MAJOR.MINOR.RECTIFICATION
 
-A MAJOR release is anything that makes any Chloe_Felina database generated via previous MAJOR releases will be completely incompatible with it.
+A MAJOR release is anything that makes any Chloe_Felina database generated via previous MAJOR releases be completely incompatible with it.
 A MINOR release is either additional functionalities being added or certain functionalities being removed or major changes on how data certain data is handled and stored and/or severe oversights and/or bugs being addressed.
 A RECTIFICATION release is any changes that fixes a minor/niche bug/glitch, improvements, removal of redundant code, et cetera.
 
