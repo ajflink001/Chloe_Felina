@@ -19,7 +19,7 @@ Note: It is highly recommended to use the latest release version of Chloe_Felina
 
 ***
 
-While Windows has a built-in feature for File Explorer that allows you to search file and folder names as well as their contents including metadata, you have to search within multiple folders to find what you are looking for or have it search the entirety of a drive, which tends to be slow, the Dynamic Term Search Query System is a lot faster and easier to use as it only requires Chloe_Felina gathering data on a specified directory and/or nested directories for it to search for the existence of a term and then quickly check the database for any entities that have that term present. In addition, once a term has been searched, if the term is searched again or any future searches contain it, it will refer to the saved search results and use only those search results to check for the presence of the term. For example, say you inputted "plagioclase" as a search term and got the results for it. The entities found to have that term present will be saved for future reference. If you then inputted "plagioclase feldspar" as a search, instead of checking the entirety of Chloe Felina's database, it will note that "plagioclase" has already had its results determined and check for all the entities that have "plagioclase" in them for "plagioclase feldspar" allowing the execution time for finding entities that have the term to be cut to a fraction of what it would be if the entire database was checked. It will not search for "plagioclase" and "feldspar" separately. In addition, capitalization is ignored when conducting searches. You can turn off/disable this "terms searched caching" feature; however, it is extremely recommended that you leave it enabled by default. There is also the option to search file names only instead of checking the contents of files as well.
+While Windows has a built-in feature for File Explorer that allows you to search file and folder names as well as their contents including metadata, you have to search within multiple folders to find what you are looking for or have it search the entirety of a drive, which tends to be slow, the Dynamic Term Search Query System is a lot faster and easier to use as it only requires Chloe_Felina gathering data on a specified directory and/or nested directories for it to search for the existence of a term and then quickly check the database for any entities that have that term present. In addition, once a term has been searched, if the term is searched again or any future searches contain it, it will refer to the saved search results and use only those search results to check for the presence of the term. For example, say you inputted "plagioclase" as a search term and got the results for it. The entities found to have that term present will be saved for future reference. If you then inputted "plagioclase feldspar" as a search, instead of checking the entirety of Chloe_Felina's database, it will note that "plagioclase" has already had its results determined and check for all the entities that have "plagioclase" in them for "plagioclase feldspar" allowing the execution time for finding entities that have the term to be cut to a fraction of what it would be if the entire database was checked. It will not search for "plagioclase" and "feldspar" separately. In addition, capitalization is ignored when conducting searches. You can turn off/disable this "terms searched caching" feature; however, it is extremely recommended that you leave it enabled by default. There is also the option to search file names only instead of checking the contents of files as well.
 
 A more practical use case for searchQuery would be the following example. Say you are wanting to find that document of that thesis paper you worked on for college cannot remember what it is called but do remember some keywords of what the thesis paper entailed. Also, you know that it is located somewhere in your Documents folder but you don't know where as it is a cluttered mess of random files and folders. With Chloe_Felina, all you'd need to do, for example, is:
 
@@ -31,7 +31,7 @@ felia.getNestedDirectoryData("C:/Users/YOURUSERNAME/Documents")
 felia.searchQuery("thesis",save_results_to_file=True,output_name="FindMyThesisPaper")
 ```
 
-In order to properly utilize Chloe Felina, you must first initialize the database by:
+In order to properly utilize Chloe_Felina, you must first initialize the database by:
 
 ```python
 from chloeFelina import cat
@@ -53,7 +53,7 @@ The In-Depth Streamlined Duplicate Finding System is just a fancy way of saying 
 
 ***
 
-It is extremely recommended to install the following modules via pip to get the most out of Chloe Felina:
+It is extremely recommended to install the following modules via pip to get the most out of Chloe_Felina:
 
 - _pillow_ (handles image files)
 - _openpyxl_ (allows creating outputs as Excel files)
