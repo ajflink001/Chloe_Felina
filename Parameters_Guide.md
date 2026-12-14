@@ -110,7 +110,39 @@ Parameters:
 
 
 
-**pdf\_max\_array\_out\_stream\_len**, **pdf\_max\_declared\_stream\_len**, **pdf\_jbig2\_max\_out\_len**, **pdf\_lzw\_max\_out\_len**, **pdf\_zlib\_max\_out\_len**, **pdf\_zlib\_recovery\_in\_len**, **pdf\_flate\_max\_columns**, **pdf\_flate\_max\_row\_len**, **pdf\_flate\_max\_buffer\_size**, **pdf\_run\_len\_max\_out\_len** (*Integer*s) - These parameters only come into effect if pypdf module is installed/available. These values directly set preset maximums for the pypdf module : pypdf.filters.MAX\_ARRAY\_BASED\_STREAM\_OUTPUT\_LENGTH, pypdf.filters.MAX\_DECLARED\_STREAM\_LENGTH, pypdf.filters.JBIG2\_MAX\_OUTPUT\_LENGTH, pypdf.filters.LZW\_MAX\_OUTPUT\_LENGTH, pypdf.filters.RUN\_LENGTH\_MAX\_OUTPUT\_LENGTH, pypdf.filters.ZLIB\_MAX\_OUTPUT\_LENGTH, pypdf.filters.ZLIB\_MAX\_RECOVERY\_INPUT\_LENGTH, pypdf.filters.FLATE\_MAX\_COLUMNS, pypdf.filters.FLATE\_MAX\_ROW\_LENGTH, and pypdf.filters.FLATE\_MAX\_BUFFER\_SIZE, respectively. If you are dealing with extremely large/long PDFs or experiencing an error related to one of the values, try increasing the default value to see if that helps.
+**pdf\_max\_declared\_stream\_len** (*Integer*) - This parameter only comes to effect if pypdf module is installed/available. This changes **pypdf.Configuration.maximum\_declared\_stream\_length**. By default, the value is 100\_000\_000.
+
+
+
+**pdf\_max\_array\_out\_stream\_len** (*Integer*) - This parameter only comes to effect if pypdf module is installed/available. This changes **pypdf.Configuration.array\_based\_stream\_maximum\_output\_length**. By default, the value is 100\_000\_000.
+
+
+
+**pdf\_jbig2\_max\_out\_len** (*Integer*) - This parameter only comes to effect if pypdf module is installed/available. This changes **pypdf.Configuration.jbig2\_maximum\_output\_length**. By default, the value is 75\_000\_000.
+
+
+
+**pdf\_lzw\_max\_out\_len** (*Integer*) - This parameter only comes to effect if pypdf module is installed/available. This changes **pypdf.Configuration.lzw\_maximum\_output\_length**. By default, the value is 75\_000\_000.
+
+
+
+**pdf\_zlib\_max\_out\_len** (*Integer*) - This parameter only comes to effect if pypdf module is installed/available. This changes **pypdf.Configuration.zlib\_maximum\_output\_length**. By default, the value is 75\_000\_000.
+
+
+
+**pdf\_zlib\_recovery\_in\_len** (*Integer*) - This parameter only comes to effect if pypdf module is installed/available. This changes **pypdf.Configuration.zlib\_maximum\_recovery\_input\_length**. By default, the value is 5\_000\_000.
+
+
+
+**pdf\_flate\_max\_columns** (*Integer*) - This parameter only comes to effect if pypdf module is installed/available. This changes **pypdf.Configuration.flate\_maximum\_columns**. By default, the value is 250\_000.
+
+
+
+**pdf\_flate\_max\_row\_len** (*Integer*) - This parameter only comes to effect if pypdf module is installed/available. This changes **pypdf.Configuration.flate\_maximum\_row\_length**. By default, the value is 4\_000\_000.
+
+
+
+**pdf\_run\_len\_max\_out\_len** (*Integer*) - This parameter only comes to effect if pypdf module is installed/available. This changes **pypdf.Configuration.run\_length\_maximum\_output\_length**. By default, the value is 75\_000\_000.
 
 
 
