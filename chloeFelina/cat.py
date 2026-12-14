@@ -46,7 +46,8 @@ except RuntimeError: arcpy_imported = False
 # PyPDF
 pypdf_imported = True
 try:
-    from pypdf import PdfReader,filters
+    from pypdf import PdfReader
+    from pypdf import Configuration as pypdf_config
     forceLoggingERRORLevel("pypdf")
 except ImportError:
     pypdf_imported = False
@@ -167,7 +168,7 @@ setlocale(LC_ALL,'')
 
 class ChloeAI:
 
-    def __init__(self, database_location : str | None = None, database_name : str = 'datumbazo', maximum_pixels : int = 10_000_000_000, histogram_ratio_precision : int = 6, allow_truncating_images : bool = False, pdf_max_array_out_stream_len : int = 100_000_000, pdf_max_declared_stream_len : int = 100_000_000, pdf_jbig2_max_out_len : int = 75_000_000, pdf_lzw_max_out_len : int = 75_000_000, pdf_zlib_max_out_len : int = 75_000_000, pdf_zlib_recovery_in_len : int = 5_000_000, pdf_flate_max_columns : int = 250_000, pdf_flate_max_row_len : int = 4_000_000, pdf_flate_max_buffer_size : int = 75_000_000, pdf_run_len_max_out_len : int = 75_000_000, crintum_obfuscation : bool = False, chloe_vocalization : bool = False, use_audio_wakeup_buffer : bool = False, audio_wakeup_buffer : int = 10, allow_autoclear_terms : bool = False, auto_update_database : bool = False, keep_db_if_no_connection : bool = True, clear_search_update : bool = False, updateCFB_progress_display : bool = False, log_cfb_changes : bool = False, num_previous_logs : int = 32, gen_backup_iterations : bool = False, corrupted_zip_check : bool = True):
+    def __init__(self, database_location : str | None = None, database_name : str = 'datumbazo', maximum_pixels : int = 10_000_000_000, histogram_ratio_precision : int = 6, allow_truncating_images : bool = False, pdf_max_array_out_stream_len : int = 100_000_000, pdf_max_declared_stream_len : int = 100_000_000, pdf_jbig2_max_out_len : int = 75_000_000, pdf_lzw_max_out_len : int = 75_000_000, pdf_zlib_max_out_len : int = 75_000_000, pdf_zlib_recovery_in_len : int = 5_000_000, pdf_flate_max_columns : int = 250_000, pdf_flate_max_row_len : int = 4_000_000, pdf_run_len_max_out_len : int = 75_000_000, crintum_obfuscation : bool = False, chloe_vocalization : bool = False, use_audio_wakeup_buffer : bool = False, audio_wakeup_buffer : int = 10, allow_autoclear_terms : bool = False, auto_update_database : bool = False, keep_db_if_no_connection : bool = True, clear_search_update : bool = False, updateCFB_progress_display : bool = False, log_cfb_changes : bool = False, num_previous_logs : int = 32, gen_backup_iterations : bool = False, corrupted_zip_check : bool = True):
 
         self.valid_check_types = {'txt','log','bin','pdf','doc','img','gdb','shp','alia'}
         # Text files (.txt) and Binary files (.bin) can have data properly
@@ -320,18 +321,17 @@ class ChloeAI:
 
         if pypdf_imported:
             self.valid_extensions.append('pdf')
-            filters.MAX_DECLARED_STREAM_LENGTH = pdf_max_declared_stream_len
+            pypdf_config.maximum_declared_stream_length = pdf_max_declared_stream_len
             # Set pdf_max_array_out_stream_len a higher value if an error is
             # produced due to it.
-            filters.MAX_ARRAY_BASED_STREAM_OUTPUT_LENGTH = pdf_max_array_out_stream_len
-            filters.JBIG2_MAX_OUTPUT_LENGTH = pdf_jbig2_max_out_len
-            filters.LZW_MAX_OUTPUT_LENGTH = pdf_lzw_max_out_len
-            filters.RUN_LENGTH_MAX_OUTPUT_LENGTH = pdf_run_len_max_out_len
-            filters.ZLIB_MAX_OUTPUT_LENGTH = pdf_zlib_max_out_len
-            filters.ZLIB_MAX_RECOVERY_INPUT_LENGTH = pdf_zlib_recovery_in_len
-            filters.FLATE_MAX_COLUMNS = pdf_flate_max_columns
-            filters.FLATE_MAX_ROW_LENGTH = pdf_flate_max_row_len
-            filters.FLATE_MAX_BUFFER_SIZE = pdf_flate_max_buffer_size
+            pypdf_config.array_based_stream_maximum_output_length = pdf_max_array_out_stream_len
+            pypdf_config.jbig2_maximum_output_length = pdf_jbig2_max_out_len
+            pypdf_config.lzw_maximum_output_length = pdf_lzw_max_out_len
+            pypdf_config.run_length_maximum_output_length = pdf_run_len_max_out_len
+            pypdf_config.zlib_maximum_output_length = pdf_zlib_max_out_len
+            pypdf_config.zlib_maximum_recovery_input_length = pdf_zlib_recovery_in_len
+            pypdf_config.flate_maximum_columns = pdf_flate_max_columns
+            pypdf_config.flate_maximum_row_length = pdf_flate_max_row_len
 
         if pil_imported:
             # More file types will be added after thorough testing.
@@ -643,6 +643,8 @@ class ChloeAI:
                                                     rmtree(f'{self.db_path}/{db_name}/TeMp_FiLeGeOdAtAbAsE_6789_10_123456790.gdb')
                                                 if exists(f'{self.db_path}/{db_name}/{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}_metadata.txt'):
                                                     remove(f'{self.db_path}/{db_name}/{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}_metadata.txt')
+                                                if exists(f'{self.db_path}/{db_name}/{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}_item_types.txt'):
+                                                    remove(f'{self.db_path}/{db_name}/{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}_item_types.txt')
                                         except Exception:
                                             if exists(f'{self.db_path}/{db_name}/{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}'):
                                                 rmtree(f'{self.db_path}/{db_name}/{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}')
@@ -650,6 +652,8 @@ class ChloeAI:
                                                 rmtree(f'{self.db_path}/{db_name}/TeMp_FiLeGeOdAtAbAsE_6789_10_123456790.gdb')
                                             if exists(f'{self.db_path}/{db_name}/{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}_metadata.txt'):
                                                 remove(f'{self.db_path}/{db_name}/{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}_metadata.txt')
+                                            if exists(f'{self.db_path}/{db_name}/{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}_item_types.txt'):
+                                                remove(f'{self.db_path}/{db_name}/{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}_item_types.txt')
                                 case _:
                                     if extension in self.image_types:
                                         if not pil_imported:
@@ -669,7 +673,7 @@ class ChloeAI:
                                     else:
                                         self.archive_alia_data(f'{ref_path}/{item}',db_name)
                 testing_set = set(real_info.keys())
-                redacted_metadata_items = set() ; redacted_image_items = set() ; redacted_alia_items = set()
+                redacted_metadata_items = set() ; redacted_image_items = set() ; redacted_alia_items = set() ; remove_gis_ref = set()
                 for item in tuple(stored_items.keys()):
                     if not item in testing_set:
                         change_done = True
@@ -690,6 +694,7 @@ class ChloeAI:
                                 rmtree(f'{self.db_path}/{db_name}/{item_name}')
                             case 'SHP':
                                 redacted_metadata_items.add((item_name := f'{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}'))
+                                remove_gis_ref.add(item_name)
                                 remove(f'{self.db_path}/{db_name}/_shp_files/{item_name}.txt')
                             case 'IMG':
                                 redacted_metadata_items.add((item_name := f'{item[:item.rfind(".")]}_{item[item.rfind(".")+1:]}'))
@@ -704,6 +709,17 @@ class ChloeAI:
                                 # ALIA
                                 redacted_alia_items.add(item)
                 if len(redacted_metadata_items):
+                    gis_ref_items = [line.replace('\n','').split('|') for line in tuple(open(f'{self.db_path}/{db_name}/_gis_object_type_ref.txt',encoding='utf-8').readlines())]
+                    for item in tuple(gis_ref_items):
+                        if item[0] in remove_gis_ref:
+                            gis_ref_items.remove(item)
+                    if len((gis_ref_items := tuple(gis_ref_items))):
+                        with open(f'{self.db_path}/{db_name}/_gis_object_type_ref.txt','w',encoding='utf-8') as tf:
+                            tf.write('|'.join(gis_ref_items[0]))
+                            for n in range(1,len(gis_ref_items)):
+                                tf.write("\n%s" % ('|'.join(gis_ref_items[n])))
+                    else:
+                        remove(f'{self.db_path}/{db_name}/_gis_object_type_ref.txt')
                     if len(redacted_image_items):
                         if len((firstlines := tuple([line.rstrip('\n') for line in tuple(open(f'{self.db_path}/{db_name}/_firstline_image_files.txt',encoding='utf-8').readlines()) if not line[:line.rfind(' ')] in redacted_image_items]))):
                             with open(f'{self.db_path}/{db_name}/_firstline_image_files.txt','w',encoding='utf-8') as tf:
@@ -2026,10 +2042,18 @@ class ChloeAI:
                 with open(_metadata,'a',encoding='latin-1') as tf:
                     tf.write(f"\n{shapefile_name[:shapefile_name.rfind('.')]}_{shapefile_name[shapefile_name.rfind('.')+1:]}|SHP|{baseline_metadata}|{counter}")
 
-        if not exists((_gis_shape_ref := f'{self.db_path}/{archive_db_name}/_gis_shape_ref.txt')):
-            pass
+        try: gis_object_type = arcpy.da.Describe(shp_path)['shapeType']
+        except Exception: gis_object_type = 'UNKNOWN'
+
+        if not isinstance(gis_object_type,str):
+            gis_object_type = 'UNKNOWN'
+
+        if not exists((_gis_object_type_ref := f'{self.db_path}/{archive_db_name}/_gis_object_type_ref.txt')):
+            with open(_gis_object_type_ref,'w',encoding='utf-8') as tf:
+                tf.write(f"{shapefile_name[:shapefile_name.rfind('.')]}_{shapefile_name[shapefile_name.rfind('.')+1:]}|SHP|{gis_object_type}")
         else:
-            pass
+            with open(_gis_object_type_ref,'a',encoding='utf-8') as tf:
+                tf.write(f"\n{shapefile_name[:shapefile_name.rfind('.')]}_{shapefile_name[shapefile_name.rfind('.')+1:]}|SHP|{gis_object_type}")
 
         return True
 
@@ -3927,10 +3951,18 @@ class ChloeAI:
 
         for a in iterator:
             gdb_object_type_checker = {}
+            gis_type_checker = {}
             current_db_name = db_names[a]
             current_entities = {} ; img_firstlines = {}
             with ZipFile(f'{self.db_path}/{current_db_name}.zip') as zf:
-                if '_metadata.txt' in (metadata_files := [item for item in tuple(zf.namelist()) if not '/' in item and item.endswith("_metadata.txt")]):
+                if '_gis_object_type_ref.txt' in set((name_list := tuple(zf.namelist()))):
+                    with zf.open('_gis_object_type_ref.txt') as tf:
+                        while True:
+                            if not (line := tf.readline()):
+                                break
+                            line = decodeZipTxtLine(line).split('|')
+                            gis_type_checker[line[0]] = line[2]
+                if '_metadata.txt' in (metadata_files := [item for item in name_list if not '/' in item and item.endswith("_metadata.txt")]):
                     with zf.open("_metadata.txt") as tf:
                         while True:
                             if not (entity := tf.readline()):
@@ -4332,34 +4364,44 @@ class ChloeAI:
                                 case 'SHP':
                                     current_lines = tuple([decodeZipTxtLine(line) for line in tuple(zf.open(f'_shp_files/{items[c]}.txt').readlines())])
                                     current_line_count = int(nums[b])
+                                    current_gis_ref_type = gis_type_checker[items[c]]
                                     for d in range(c+1,num_items):
                                         if f'{current_db_name}|{items[d]}' in checked:
                                             checked.remove(f'{current_db_name}|{items[d]}')
                                             continue
                                         other_lines = tuple([decodeZipTxtLine(line) for line in tuple(zf.open(f'_shp_files/{items[d]}.txt').readlines())])
-                                        duplicate_match = True
-                                        for e in range(current_line_count):
-                                            if current_lines[e] != other_lines[e]:
-                                                duplicate_match = False
-                                                break
-                                        del other_lines
-                                        if duplicate_match:
-                                            found_duplicates[-1].append(f'{current_db_name}|{items[d]}')
-                                            checked.add(f'{current_db_name}|{items[d]}')
+                                        if current_gis_ref_type == gis_type_checker[items[d]]:
+                                            duplicate_match = True
+                                            for e in range(current_line_count):
+                                                if current_lines[e] != other_lines[e]:
+                                                    duplicate_match = False
+                                                    break
+                                            del other_lines
+                                            if duplicate_match:
+                                                found_duplicates[-1].append(f'{current_db_name}|{items[d]}')
+                                                checked.add(f'{current_db_name}|{items[d]}')
                                         for e in range(a+1,num_dbs):
                                             if not (other_db_name := db_names[e]) in type_checker['SHP'] or not other_db_name in line_num_checker[f'{current_line_count}|SHP']:
                                                 continue
                                             relevant_entities = []
+                                            other_gis_type_checker = {}
                                             with ZipFile(f'{self.db_path}/{other_db_name}.zip') as zf2:
                                                 if not '_metadata.txt' in set(zf2.namelist()):
                                                     continue
+                                                # assumed to exist
+                                                with zf2.open('_gis_object_type_ref.txt') as tf:
+                                                    while True:
+                                                        if not (line := tf.readline()):
+                                                            break
+                                                        line = decodeZipTxtLine(line).split('|')
+                                                        other_gis_type_checker[line[0]] = line[2]
                                                 with zf2.open('_metadata.txt') as tf:
                                                     while True:
                                                         if not (line := tf.readline()):
                                                             break
                                                         line = tuple(decodeZipTxtLine(line).split('|'))
                                                         if line[1] == 'SHP':
-                                                            if int(line[5]) == current_line_count:
+                                                            if int(line[5]) == current_line_count and current_gis_ref_type == other_gis_type_checker[line[0]]:
                                                                 if not f"{other_db_name}|{line[0]}" in checked:
                                                                     relevant_entities.append(line[0])
                                                 for relevant_entity in (relevant_entities := tuple(relevant_entities)):
