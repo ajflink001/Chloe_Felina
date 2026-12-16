@@ -2140,7 +2140,7 @@ class ChloeAI:
                             while '  ' in temp_item:
                                 temp_item = temp_item.replace('  ',' ')
                             temp_list.append(temp_item)
-                    item_info[row[0]] = '|'.join(tuple(temp_list))
+                    item_info[row[0]] = '|'.join(temp_list)
             else:
                 if not exists((temp_gdb := f'{self.db_path}/{archive_db_name}/TeMp_FiLeGeOdAtAbAsE_6789_10.gdb')):
                     arcpy.management.CreateFileGDB(f'{self.db_path}/{archive_db_name}','TeMp_FiLeGeOdAtAbAsE_6789_10','CURRENT')
@@ -2171,7 +2171,7 @@ class ChloeAI:
                                 temp_list.append("<Null>")
                             else:
                                 temp_list.append(temp_item)
-                    item_info[row[0]] = '|'.join(tuple(temp_list))
+                    item_info[row[0]] = '|'.join(temp_list)
             with open(f'{output_subfolder}/{dataset_name}{entity_name}.txt','w',encoding='utf-8') as tf:
                 tf.write(r'|'.join(fields[1:]))
                 counter = 0
