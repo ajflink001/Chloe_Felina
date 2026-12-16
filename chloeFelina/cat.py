@@ -1985,8 +1985,7 @@ class ChloeAI:
                             temp_list.append("<Null>")
                         else:
                             temp_list.append(temp_item)
-                item_info[row[0]] = '|'.join(tuple(temp_list))
-                # item_info[row[0]] = '|'.join(tuple(["<Null>" if item is None else '"<Null>"' if item == '<Null>' else str(item).replace("\n"," ") for item in [row[n] for n in ranger]]))
+                item_info[row[0]] = '|'.join(temp_list)
         else:
             arcpy.env.overwriteOutput = True
             arcpy.management.CopyFeatures(f'{arcpy.env.workspace}/{shapefile_name}',(temp_shp := f'{self.db_path}/{archive_db_name}/{shapefile_name}'))
@@ -1995,8 +1994,9 @@ class ChloeAI:
             for field in arcpy.ListFields(temp_shp):
                 if not field.name in fields and not field.name.lower() in redundant_fields:
                     alter_fields.append(field.name)
-            fields = fields + sql_fields
-            ranger = range(1,len(sql_fields))
+            alter_fields = sorted(alter_fields)
+            fields = sorted(fields + sql_fields)
+            ranger = range(1,len(fields))
             for row in arcpy.da.SearchCursor(temp_shp,alter_fields):
                 temp_list = []
                 for item in [row[n] for n in ranger]:
@@ -2010,12 +2010,11 @@ class ChloeAI:
                         temp_item = temp_item.strip()
                         while '  ' in temp_item:
                             temp_item = temp_item.replace('  ',' ')
-                        if temp_item == '':
+                        if temp_item.strip() == '':
                             temp_list.append('<Null>')
                         else:
                             temp_list.append(temp_item)
-                item_info[row[0]] = '|'.join(tuple(temp_list))
-                # item_info[row[0]] = '|'.join(tuple(["<Null>" if item is None else '"<Null>"' if item == '<Null>' else str(item).replace("\n"," ") for item in [row[n] for n in ranger]]))
+                item_info[row[0]] = '|'.join(temp_list)
             arcpy.management.Delete(temp_shp)
         if not exists((shp_folder := f'{self.db_path}/{archive_db_name}/_shp_files')):
             mkdir(shp_folder)
@@ -2142,7 +2141,6 @@ class ChloeAI:
                                 temp_item = temp_item.replace('  ',' ')
                             temp_list.append(temp_item)
                     item_info[row[0]] = '|'.join(tuple(temp_list))
-                    # item_info[row[0]] = '|'.join(tuple(["<Null>" if item is None else '"<Null>"' if item == '<Null>' else str(item).replace("\n"," ") for item in [row[n] for n in ranger]]))
             else:
                 if not exists((temp_gdb := f'{self.db_path}/{archive_db_name}/TeMp_FiLeGeOdAtAbAsE_6789_10.gdb')):
                     arcpy.management.CreateFileGDB(f'{self.db_path}/{archive_db_name}','TeMp_FiLeGeOdAtAbAsE_6789_10','CURRENT')
@@ -2153,8 +2151,9 @@ class ChloeAI:
                 for field in arcpy.ListFields(f'{temp_gdb}/{entity_name}'):
                     if not field.name in fields and not field.name.lower() in redundant_fields:
                         alter_fields.append(field.name)
-                fields = fields + sql_fields
-                ranger = range(1,len(sql_fields))
+                alter_fields = sorted(alter_fields)
+                fields = (fields + sql_fields)
+                ranger = range(1,len(fields))
                 for row in arcpy.da.SearchCursor(f'{temp_gdb}/{entity_name}',alter_fields):
                     temp_list = []
                     for item in [row[n] for n in ranger]:
@@ -2173,7 +2172,6 @@ class ChloeAI:
                             else:
                                 temp_list.append(temp_item)
                     item_info[row[0]] = '|'.join(tuple(temp_list))
-                    # item_info[row[0]] = '|'.join(tuple(["<Null>" if item is None else '"<Null>"' if item == '<Null>' else str(item).replace('\n',' ') for item in [row[n] for n in ranger]]))
             with open(f'{output_subfolder}/{dataset_name}{entity_name}.txt','w',encoding='utf-8') as tf:
                 tf.write(r'|'.join(fields[1:]))
                 counter = 0
