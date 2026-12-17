@@ -5529,7 +5529,7 @@ class ChloeAI:
                         else:
                             return 0
         elif isinstance(check_type,(list,tuple,set)):
-            check_type = list(check_type)
+            check_type = set(check_type)
             for n in range(len(check_type)):
                 check_type[n] = check_type[n].lower().strip()
             for item in ('all','any','every'):
