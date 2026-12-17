@@ -55,13 +55,18 @@ The In-Depth Streamlined Duplicate Finding System is just a fancy way of saying 
 
 It is extremely recommended to install the following modules via pip to get the most out of Chloe_Felina:
 
-- _pillow_ (handles image files)
-- _openpyxl_ (allows creating outputs as Excel files)
-- _python-docx_ (handles Word files, specifically .docx)
-- _docx2python_ (mainly helps with better reading .docx files)
-- _pypdf_ (handles PDFs)
-- _pywin32_ (required to utilize the full functionality of _chloeFelina.cat.ChloeAI.updateCFB_)
-- _tqdm_ (for optional display of progress)
+
+|Module|Usage in Chloe_Felina|
+|-----:|-----------|
+|pillow|handles image files|
+|openpyxl|allows creating outputs as Excel files|
+|python-docx|handles Word files, specifically .docx|
+|docx2python|mainly helps with better reading .docx files|
+|pypdf|handles PDFs|
+|pywin32|required to utilize full functionality of _chloeFelina.cat.ChloeAI.updateCFB_|
+|tqdm|optional display of progress for certain things|
+
+***
 
 ```
 pip install pillow openpyxl python-docx docx2python pypdf pywin32 tqdm
