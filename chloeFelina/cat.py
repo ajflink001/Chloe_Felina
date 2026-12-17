@@ -5529,7 +5529,7 @@ class ChloeAI:
                         else:
                             return 0
         elif isinstance(check_type,(list,tuple,set)):
-            check_type = set(check_type)
+            check_type = list(check_type)
             for n in range(len(check_type)):
                 check_type[n] = check_type[n].lower().strip()
             for item in ('all','any','every'):
@@ -5538,10 +5538,10 @@ class ChloeAI:
             if 'img' in check_type:
                 check_type.remove('img')
                 for image_type in self.image_types:
-                    check_type.add(image_type)
+                    check_type.append(image_type)
             if 'doc' in check_type:
                 check_type.remove('doc')
-                check_type.add('docx')
+                check_type.append('docx')
             alia_enabled = False
             if 'alia' in check_type:
                 check_type.remove('alia')
@@ -5550,6 +5550,7 @@ class ChloeAI:
                 alia_enabled = True
             if not len(check_type):
                 return None
+            check_type = set(check_type)
             if valid_size_query_input:
                 if alia_enabled:
                     if len(check_type):
