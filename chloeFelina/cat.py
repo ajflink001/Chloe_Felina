@@ -80,6 +80,15 @@ except ImportError:
     docx2_imported = False
 except ModuleNotFoundError:
     docx2_imported = False
+# geojson
+geojson_imported = True
+try:
+    import geojson
+    forceLoggingERRORLevel("geojson")
+except ImportError:
+    geojson_imported = False
+except ModuleNotFoundError:
+    geojson_imported = False
 # pywin32
 win32api_imported = True
 try: from win32api import GetLogicalDriveStrings
@@ -1401,6 +1410,7 @@ class ChloeAI:
 
         return True
 
+
     def archive_alia_data(self, alia_path : str, archive_db_name : str) -> None:
 
         baseline_metadata = []
@@ -2151,8 +2161,7 @@ class ChloeAI:
                 for field in arcpy.ListFields(f'{temp_gdb}/{entity_name}'):
                     if not field.name in fields and not field.name.lower() in redundant_fields:
                         alter_fields.append(field.name)
-                alter_fields = sorted(alter_fields)
-                fields = (fields + sql_fields)
+                fields = fields + sql_fields
                 ranger = range(1,len(fields))
                 for row in arcpy.da.SearchCursor(f'{temp_gdb}/{entity_name}',alter_fields):
                     temp_list = []
@@ -2199,7 +2208,7 @@ class ChloeAI:
             for f_t in ('Point','Polyline','Polygon','Annotation'):
                 if not (list_feature_classes := arcpy.ListFeatureClasses(feature_type=f_t)) is None:
                     for fc in list_feature_classes:
-                        gis_items_type.append(f"{dataset}${fc}|{ft}")
+                        gis_items_type.append(f"{dataset}${fc}|{f_t}")
                         object_counters.append(processGDBEntity(fc,dataset))
             if not (list_tables := arcpy.ListTables()) is None:
                 for table in arcpy.ListTables():
@@ -2237,6 +2246,122 @@ class ChloeAI:
                 tf.write(f'{object_counters}\n{gdb_items[0]}|{gdb_files[gdb_items[0]][0]}|{gdb_files[gdb_items[0]][1]}|{gdb_files[gdb_items[0]][2]}')
                 for n in range(1,len(gdb_items)):
                     tf.write(f"\n{gdb_items[n]}|{gdb_files[gdb_items[n]][0]}|{gdb_files[gdb_items[n]][1]}|{gdb_files[gdb_items[n]][2]}")
+
+        return True
+
+
+    def archive_geojson_data(self, geojson_path : str, archive_db_name : str) -> bool:
+        '''
+        Both geojson and GIS-related json files.
+        '''
+
+        if (baseline_metadata := getBaselineMetadata(geojson_path)) is None:
+            return False
+
+        baseline_metadata = '|'.join(baseline_metadata)
+
+        animated_image = False
+
+        try:
+            with open(geojson_path,'r') as geojson_file:
+                geojson_data = geojson.load(geojson_file)
+        except Exception:
+            return False
+
+        geojson_info = {} ; counter = 0 ; valid_gis_types = {"Point","LineString","Polygon","MultiPoint","MultiLineString","MultiPolygon","GeometryCollection"}
+
+        try:
+            for instance in geojson_data['features']:
+                if not (gis_type := instance['type']) in valid_gis_types:
+                    gis_type = "UNKNOWN"
+                geojson_info[counter] = {"geotype":gis_type,"coordinates":[],"fields":[],"properties":[]}
+                if "coordinates" in instance['geometry'].keys():
+                    geojson_info[counter]['coordinates'] = tuple(sorted(instance['geometry']['coordinates']))
+                else:
+                    geojson_info[counter]['coordinates'] = None
+                for item in instance["properties"].keys():
+                    geojson_info[counter]["fields"].append(item)
+                    geojson_info[counter]["properties"].append(instance['properties'][item])
+                geojson_info[counter]['fields'] = tuple(geojson_info[counter]['fields'])
+                geojson_info[counter]['properties'] = tuple(geojson_info[counter]['properties'])
+                counter += 1
+        except Exception:
+            return False
+
+        del geojson_data
+
+        geojson_groupings = {}
+
+        for num in tuple(geojson_info.keys()):
+            fields_properties = {geojson_info[num]['fields'][n] : geojson_info[num]['properties'][n] for n in range(len(geojson_info[num]['fields']))}
+            sorted_fields = [] ; sorted_properties = []
+            for field in tuple(sorted(fields_properties.keys())):
+                sorted_fields.append(field)
+                if (current_property := fields_properties[field]) in self.null_vals:
+                    current_property = "<Null>"
+                elif current_property == "<Null>":
+                    current_property = '"<Null>"'
+                else:
+                    current_property = current_property.replace('\n','').strip()
+                    while '  ' in current_property:
+                        current_property = current_property.replace('  ',' ')
+                    if current_property in (' ',''):
+                        current_property = "<Null>"
+                sorted_properties.append(current_property)
+            if not (current_geotype := geojson_info[num]['geotype']) in geojson_groupings.keys():
+                geojson_groupings[current_geotype] = {"|".join(sorted_fields):["|".join(sorted_properties),str(geojson_info[num]['coordinates']).replace(' ','')]}
+            elif (fields_str := "|".join(sorted_fields)) in geojson_groupings[current_geotype].keys():
+                geojson_groupings[current_geotype][fields_str].append(("|".join(sorted_properties),str(geojson_info[num]['coordinates']).replace(' ','')))
+            else:
+                geojson_groupings[current_geotype][fields_str] = [("|".join(sorted_properties),str(geojson_info[num]['coordinates']).replace(' ',''))]
+
+        try: del sorted_fields ; del sorted_properties ; del fields_properties ; current_property ; del current_geotype
+        except NameError: pass
+        try: del fields_str
+        except NameError: pass
+
+        for geotype in tuple(geojson_groupings.keys()):
+            for field_str in tuple(geojson_groupings[geotype].keys()):
+                geojson_groupings[geotype][field_str] = tuple(sorted(geojson_groupings[geotype][field_str]))
+
+        geojson_data = []
+
+        for geotype in tuple(sorted(geojson_groupings.keys())):
+            geojson_data.append(geotype)
+            for field_str in tuple(sorted(geojson_groupings[geotype].keys())):
+                geojson_data.append(field_str)
+                for instance in tuple(geojson_groupings[geotype][field_str]):
+                    geojson_data.append(instance[0])
+                    geojson_data.append(instance[1])
+
+        del geojson_groupings
+
+        counter = len((geojson_data := tuple(geojson_data)))
+
+        output_name = f'{geojson_path[geojson_path.rfind("/")+1:geojson_path.rfind(".")]}_{geojson_path[geojson_path.rfind(".")+1:]}'
+
+        if not exists(f"{self.db_path}/{archive_db_name}/_geojson_files"):
+            mkdir(f"{self.db_path}/{archive_db_name}/_geojson_files")
+
+        with open(f"{self.db_path}/{archive_db_name}/_geojson_files/{output_name}.txt","w",encoding="utf-8") as tf:
+            tf.write(geojson_data[0])
+            for n in range(1,len(geojson_data)):
+                tf.write(f'\n{geojson_data[n]}')
+
+        if not exists((_metadata := f'{self.db_path}/{archive_db_name}/_metadata.txt')):
+            try:
+                with open(_metadata,'w',encoding='utf-8') as tf:
+                    tf.write(f'{output_name}|GEOJSON|{baseline_metadata}|{counter}')
+            except UnicodeEncodeError:
+                with open(_metadata,'w',encoding='latin-1') as tf:
+                    tf.write(f'{output_name}|GEOJSON|{baseline_metadata}|{counter}')
+        else:
+            try:
+                with open(_metadata,'a',encoding='utf-8') as tf:
+                    tf.write(f'\n{output_name}|GEOJSON|{baseline_metadata}|{counter}')
+            except UnicodeEncodeError:
+                with open(_metadata,'a',encoding='latin-1') as tf:
+                    tf.write(f'\n{output_name}|GEOJSON|{baseline_metadata}|{counter}')
 
         return True
 
@@ -2375,11 +2500,6 @@ class ChloeAI:
 
         getTestName = lambda sub_entry_string : " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',sub_entry_string)) if segment]).lower()
 
-        # def getTestName(sub_entry_string : str) -> str:
-        #
-        #     return " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',sub_entry_string)) if segment]).lower()
-
-
         if terminal_progress_display and tqdm_imported:
             sys_clear()
 
@@ -2517,7 +2637,8 @@ class ChloeAI:
                                                 if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name)) if segment]):
                                                     found_name_matches.add(entity)
                             case _:
-                                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                                if self.chloe_vocalization:
+                                    playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 if return_tuple:
                                     return ()
                                 return None
@@ -2527,15 +2648,19 @@ class ChloeAI:
                             if save_to_file and len((found_matches := tuple(found_matches))):
                                 genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
                             if return_tuple:
-                                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                                if self.chloe_vocalization:
+                                    playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 return found_matches
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
                         elif return_tuple:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
                     else:
                         check_type = list(check_type)
@@ -2567,15 +2692,18 @@ class ChloeAI:
                                 found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                             if save_to_file and len((found_matches := tuple(found_matches))):
                                 genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             if return_tuple:
                                 return found_matches
                             return None
                         elif return_tuple:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
             else:
                 test_str = f'{entry_string}$names'
@@ -2643,7 +2771,8 @@ class ChloeAI:
                                                 if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
                                                     found_name_matches.append(entity)
                                 case _:
-                                    if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                                    if self.chloe_vocalization:
+                                        playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                     if return_tuple:
                                         return ()
                                     return None
@@ -2661,7 +2790,8 @@ class ChloeAI:
                                 if item in check_type:
                                     check_type.remove(item)
                             if not len(check_type):
-                                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                                if self.chloe_vocalization:
+                                    playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 if return_tuple:
                                     return ()
                                 return None
@@ -2688,25 +2818,30 @@ class ChloeAI:
                                         if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name)) if segment]):
                                             found_name_matches.append(entity)
                         elif return_tuple:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
                         if len((found_matches := tuple(found_name_matches))):
                             if valid_size_query_input:
                                 found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                             if save_to_file and len((found_matches := tuple(found_matches))):
                                 genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             if return_tuple:
                                 return found_matches
                             return None
                         elif return_tuple:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
         else:
             if ' ' in entry_string:
@@ -3034,15 +3169,18 @@ class ChloeAI:
                             found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                         if save_to_file and len((found_matches := tuple(found_matches))):
                             genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
-                        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                        if self.chloe_vocalization:
+                            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                         if return_tuple:
                             return found_matches
                         return None
                     elif return_tuple:
-                        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                        if self.chloe_vocalization:
+                            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                         return ()
                     else:
-                        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                        if self.chloe_vocalization:
+                            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                         return None
             else:
                 # Ensure that relevant data actually exists.
@@ -3118,7 +3256,8 @@ class ChloeAI:
                                 if item in check_type:
                                     check_type.remove(item)
                             if not len(check_type):
-                                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                                if self.chloe_vocalization:
+                                    playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 if return_tuple:
                                     return ()
                                 return None
@@ -3138,10 +3277,12 @@ class ChloeAI:
                                                 elif not extension in irrelevant_extensions and "alia" in check_type:
                                                     found_matches.append(entity)
                         elif return_tuple:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
                     elif test_name_str == previous_search:
                         names_found = True
@@ -3211,7 +3352,8 @@ class ChloeAI:
                                 if item in check_type:
                                     check_type.remove(item)
                             if not len(check_type):
-                                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                                if self.chloe_vocalization:
+                                    playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                                 if return_tuple:
                                     return ()
                                 return None
@@ -3231,10 +3373,12 @@ class ChloeAI:
                                                 elif not extension in irrelevant_extensions and "alia" in check_type:
                                                     found_name_matches.append(entity)
                         elif return_tuple:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return ()
                         else:
-                            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                            if self.chloe_vocalization:
+                                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                             return None
                     if any((contents_found,names_found)):
                         if include_entity_name:
@@ -3245,7 +3389,8 @@ class ChloeAI:
                             found_matches = self.simplifyResultsViaSize(found_matches,size_tester,og_check_type,terminal_progress_display)
                         if save_to_file and len((found_matches := tuple(found_matches))):
                             genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
-                        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                        if self.chloe_vocalization:
+                            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                         if return_tuple:
                             return found_matches
                         return None
@@ -3555,7 +3700,8 @@ class ChloeAI:
                 if item in check_type:
                     check_type.remove(item)
             if not len(check_type):
-                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                if self.chloe_vocalization:
+                    playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                 if return_tuple:
                     return ()
                 return None
@@ -3597,12 +3743,14 @@ class ChloeAI:
                 else:
                     found_matches = sorted([found_match for found_match in found_matches if found_match.lower()[found_match.rfind('.')+1:] in check_type])
             if not len(found_matches):
-                if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+                if self.chloe_vocalization:
+                    playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
                 if return_tuple:
                     return ()
                 return None
         else:
-            if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+            if self.chloe_vocalization:
+                playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
             if return_tuple:
                 return ()
             return None
@@ -3616,7 +3764,8 @@ class ChloeAI:
         if save_to_file and len((found_matches := tuple(found_matches))):
             genSearchQueryResultFile(found_matches,output_file_type,output_location,output_name,csv_field_size_limit,csv_delimiter,overwriteOutput,set(self.image_types),force_file_generation,input_to_continue,grace_timer)
 
-        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+        if self.chloe_vocalization:
+            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
         if return_tuple:
             return found_matches
@@ -3860,7 +4009,8 @@ class ChloeAI:
                                     if any([test.range_check(size_bytes) for test in size_tester]):
                                         found_matches.append("%s\\%s.%s" % (self.path_pointer[used_name].replace('/','\\'),line[0][:line[0].rfind('_')],line[0][line[0].rfind('_')+1:]))
 
-        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+        if self.chloe_vocalization:
+            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
         return tuple(found_matches)
 
@@ -4741,7 +4891,8 @@ class ChloeAI:
                     alia_found_duplicates[n][x] = "%s\\%s" % (self.path_pointer[alia_found_duplicates[n][x][:alia_found_duplicates[n][x].find('|')]].replace('/','\\'),alia_found_duplicates[n][x][alia_found_duplicates[n][x].find('|')+1:])
                 alia_found_duplicates[n] = tuple(alia_found_duplicates[n])
 
-        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+        if self.chloe_vocalization:
+            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
         if return_tuple or save_to_file:
             for n in range(len(found_duplicates)):
@@ -5067,7 +5218,8 @@ class ChloeAI:
             # invalid input.
             return 0
 
-        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+        if self.chloe_vocalization:
+            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
 
         def totalRefSizeCal(num : Decimal, divisor : int, return_integer : bool, rounding : bool, relevant_decimals : int) -> int | float:
@@ -5653,6 +5805,7 @@ class ChloeAI:
         else:
             return 0
 
-        if self.chloe_vocalization: playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
+        if self.chloe_vocalization:
+            playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
         return entity_counter
