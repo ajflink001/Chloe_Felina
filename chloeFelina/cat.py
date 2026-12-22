@@ -123,7 +123,7 @@ from string import printable
 from datetime import datetime
 
 # Custom Python Modules
-from chloeFelina.purr import isQueryMatchKether,isQueryMatchDaath,isQueryMatchChochmah,isQueryMatchHessed,isQueryMatchYesod,isQueryMatchHod,isQueryMatchGewurah,forcedTxtFileWrite,decodeZipTxtLine,getTxtFileLines,fileNameFixer,metaStr
+from chloeFelina.purr import isQueryMatchKether,isQueryMatchDaath,isQueryMatchChochmah,isQueryMatchHessed,isQueryMatchYesod,isQueryMatchHod,isQueryMatchGewurah,forcedTxtFileWrite,decodeZipTxtLine,getTxtFileLines,fileNameFixer,metaStr,antinoise_list
 from chloeFelina.meow import randstr,createCopy,getSizeOfItem,unc_path,getBaselineMetadata,getCreatedDate,getModifiedDate,genSearchQueryResultFile,forbidden_dirs,backupGen,genDuplicateFinderResultFile
 from chloeFelina.hairball import getSizeQueryTuple
 from chloeFelina.paxium import encrypt as pax_encrypt
@@ -968,14 +968,25 @@ class ChloeAI:
         return None
 
 
-    def getNestedDirectoryData(self, top_directory_path : str, clear_terms_searched : bool = True, terminal_progress_display : bool = False) -> None:
+    def getNestedDirectoryData(self, top_directory_path : str, clear_terms_searched : bool = True, excluded_explicit_path : str | set | list | tuple | None = None, terminal_progress_display : bool = False) -> None:
 
         if not exists(top_directory_path):
             return None
 
-        for root,dirs,files in walker(top_directory_path):
-            if not "$RECYCLE.BIN" in (root := root.replace('\\','/')) and not self.db_path in root:
-                self.getDirectoryData(root,clear_terms_searched,terminal_progress_display)
+        if excluded_explicit_path is None:
+            for root,dirs,files in walker(top_directory_path):
+                if not "$RECYCLE.BIN" in (root := root.replace('\\','/')) and not self.db_path in root:
+                    self.getDirectoryData(root,clear_terms_searched,terminal_progress_display)
+        elif isinstance(excluded_explicit_path,str):
+            excluded_explicit_path = excluded_explicit_path.replace('\\','/')
+            for root,dirs,files in walker(top_directory_path):
+                if not "$RECYCLE.BIN" in (root := root.replace('\\','/')) and not self.db_path in root and root != excluded_explicit_path:
+                    self.getDirectoryData(root,clear_terms_searched,terminal_progress_display)
+        else:
+            excluded_explicit_path = {item.replace('\\','/') for item in tuple(excluded_explicit_path)}
+            for root,dirs,files in walker(top_directory_path):
+                if not "$RECYCLE.BIN" in (root := root.replace('\\','/')) and not self.db_path in root and not root in excluded_explicit_path:
+                    self.getDirectoryData(root,clear_terms_searched,terminal_progress_display)
 
         if self.chloe_vocalization:
             playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
@@ -1387,6 +1398,8 @@ class ChloeAI:
             del log_lines
 
             if not exists((_metadata := f'{self.db_path}/{archive_db_name}/_metadata.txt')):
+                with open(_metadata,'w',encoding='utf-8') as tf:
+                    tf.write(f"{new_log_file[new_log_file.rfind('/')+1:][:-4]}|LOG|{baseline_metadata}|{counter}")
                 try:
                     with open(_metadata,'w',encoding='utf-8') as tf:
                         tf.write(f"{new_log_file[new_log_file.rfind('/')+1:][:-4]}|LOG|{baseline_metadata}|{counter}")
@@ -2498,7 +2511,7 @@ class ChloeAI:
 
         og_check_type = check_type[:]
 
-        getTestName = lambda sub_entry_string : " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',sub_entry_string)) if segment]).lower()
+        getTestName = lambda sub_entry_string : " ".join([segment for segment in tuple(antinoise_list(sub_entry_string)) if segment]).lower()
 
         if terminal_progress_display and tqdm_imported:
             sys_clear()
@@ -2510,7 +2523,7 @@ class ChloeAI:
 
         temp_str = tuple(entry_string.split(' '))
 
-        entry_string = " ".join(["".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',item)) if segment]) for item in temp_str]).lower()
+        entry_string = " ".join(["".join([segment for segment in tuple(antinoise_list(item)) if segment]) for item in temp_str]).lower()
 
         del temp_str
 
@@ -2553,7 +2566,7 @@ class ChloeAI:
         output_file_type = output_file_type.lower().strip()
         output_file_type = output_file_type.replace(' ','')
 
-        testing_entry_string = " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',entry_string)) if segment]).lower()
+        testing_entry_string = " ".join([segment for segment in tuple(antinoise_list(entry_string)) if segment]).lower()
 
         if not output_file_type in {'excel','xlsx','csv','text','txt','log'}:
             output_file_type = 'excel'
@@ -2583,10 +2596,10 @@ class ChloeAI:
                                                 break
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
-                                                if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                     found_name_matches.add(entity)
                                             else:
-                                                if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name)) if segment]):
+                                                if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name)) if segment]):
                                                     found_name_matches.add(entity)
                             case 'txt' | 'log' | 'bin' | 'pdf' | 'shp' | 'gdb':
                                 extension = f'.{check_type}'
@@ -2598,7 +2611,7 @@ class ChloeAI:
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
                                                 if file_name.endswith(extension):
-                                                    if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                    if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                         found_name_matches.add(entity)
                             case 'doc':
                                 for found_word in found_words:
@@ -2609,7 +2622,7 @@ class ChloeAI:
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
                                                 if file_name.endswith('.docx'):
-                                                    if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                    if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                         found_name_matches.add(entity)
                             case 'img':
                                 for found_word in found_words:
@@ -2620,7 +2633,7 @@ class ChloeAI:
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
                                                 if file_name[file_name.rfind('.')+1:] in self.image_types:
-                                                    if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                    if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                         found_name_matches.add(entity)
                             case 'alia':
                                 for found_word in found_words:
@@ -2631,10 +2644,10 @@ class ChloeAI:
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
                                                 if not file_name[file_name.rfind('.')+1:] in self.valid_extensions:
-                                                    if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                    if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                         found_name_matches.add(entity)
                                             else:
-                                                if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name)) if segment]):
+                                                if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name)) if segment]):
                                                     found_name_matches.add(entity)
                             case _:
                                 if self.chloe_vocalization:
@@ -2682,10 +2695,10 @@ class ChloeAI:
                                     entity = entity.replace('\\','/').rstrip('\n')
                                     if '.' in (file_name := entity[entity.rfind('/')+1:].lower()):
                                         if file_name[file_name.rfind('.')+1:] in check_type:
-                                            if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                            if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                 found_name_matches.add(entity)
                                     elif 'alia' in check_type:
-                                        if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name)) if segment]):
+                                        if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name)) if segment]):
                                             found_name_matches.add(entity)
                         if len((found_matches := sorted(found_name_matches))):
                             if valid_size_query_input:
@@ -2722,10 +2735,10 @@ class ChloeAI:
                                                 break
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
-                                                if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                if testing_entry_string in ' '.join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                     found_name_matches.append(entity)
                                             else:
-                                                if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name)) if segment]):
+                                                if testing_entry_string in ' '.join([segment for segment in tuple(antinoise_list(file_name)) if segment]):
                                                     found_name_matches.append(entity)
                                 case 'txt' | 'log' | 'bin' | 'pdf' | 'shp' | 'gdb':
                                     extension = f'.{check_type}'
@@ -2736,7 +2749,7 @@ class ChloeAI:
                                             entity = entity.rstrip('\n')
                                             if entity.lower().endswith(extension):
                                                 file_name = entity[entity.rfind('\\')+1:].lower()
-                                                if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                if testing_entry_string in ' '.join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                     found_name_matches.append(entity)
                                 case 'doc':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
@@ -2746,7 +2759,7 @@ class ChloeAI:
                                             entity = entity.rstrip('\n')
                                             if entity.lower().endswith('.docx'):
                                                 file_name = entity[entity.rfind('\\')+1:].lower()
-                                                if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                if testing_entry_string in ' '.join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                     found_name_matches.append(entity)
                                 case 'img':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
@@ -2756,7 +2769,7 @@ class ChloeAI:
                                             entity = entity.rstrip('\n')
                                             if '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
                                                 if file_name[file_name.rfind('.'):] in self.accepted_image_extensions:
-                                                    if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                    if testing_entry_string in ' '.join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                         found_name_matches.append(entity)
                                 case 'alia':
                                     with open(f'{self.db_path}/_terms_searched/{previous_search}.txt',encoding='utf-8') as tf:
@@ -2765,10 +2778,10 @@ class ChloeAI:
                                                 break
                                             entity = entity.rstrip('\n')
                                             if not '.' in (file_name := entity[entity.rfind('\\')+1:].lower()):
-                                                if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[a-zA-Z0-9]+',file_name)) if segment]):
+                                                if testing_entry_string in ' '.join([segment for segment in tuple(antinoise_list(file_name)) if segment]):
                                                     found_name_matches.append(entity)
                                             elif not file_name[file_name.rfind('.')+1:] in self.valid_extensions:
-                                                if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                if testing_entry_string in ' '.join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                     found_name_matches.append(entity)
                                 case _:
                                     if self.chloe_vocalization:
@@ -2805,17 +2818,17 @@ class ChloeAI:
                                         if (extension := file_name[file_name.rfind('.')+1:].lower()) in check_type:
                                             match extension:
                                                 case 'txt' | 'log' | 'bin' | 'pdf' | 'docx' | 'shp' | 'gdb':
-                                                    if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                    if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                         found_name_matches.append(entity)
                                                 case _:
                                                     if extension in set_image_types:
-                                                        if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                                        if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                             found_name_matches.append(entity)
                                                     elif 'alia' in check_type:
-                                                        if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind(".")])) if segment]):
+                                                        if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                             found_name_matches.append(entity)
                                     elif 'alia' in check_type:
-                                        if testing_entry_string in " ".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name)) if segment]):
+                                        if testing_entry_string in " ".join([segment for segment in tuple(antinoise_list(file_name)) if segment]):
                                             found_name_matches.append(entity)
                         elif return_tuple:
                             if self.chloe_vocalization:
@@ -2883,7 +2896,7 @@ class ChloeAI:
                                                 break
                                             entity = entity.rstrip("\n")
                                             file_name = entity[entity.rfind('\\')+1:].lower()
-                                            if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                            if testing_entry_string in ' '.join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                 found_name_matches.add(entity)
 
                         else:
@@ -3068,7 +3081,7 @@ class ChloeAI:
                                                 break
                                             entity = entity.rstrip("\n")
                                             file_name = entity[entity.rfind('\\')+1:].lower()
-                                            if testing_entry_string in ' '.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',file_name[:file_name.rfind('.')])) if segment]):
+                                            if testing_entry_string in ' '.join([segment for segment in tuple(antinoise_list(file_name[:file_name.rfind('.')])) if segment]):
                                                 found_name_matches.add(entity)
                         else:
                             for found_word in found_words:
@@ -5809,3 +5822,28 @@ class ChloeAI:
             playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
         return entity_counter
+
+
+    def getAllAliaExtensions(self) -> None:
+
+        alia_extensions = set()
+
+        for db_name in tuple(self.used_names):
+            with ZipFile(f'{self.db_path}/{db_name}.zip') as zf:
+                if '_alia_dosieroj.txt' in set(zf.namelist()):
+                    with zf.open('_alia_dosieroj.txt') as tf:
+                        while True:
+                            if not (line := tf.readline()):
+                                break
+                            line = decodeZipTxtLine(line).split('|')[0]
+                            if '.' in line:
+                                alia_extensions.add(line[line.rfind('.')+1:])
+
+        alia_extensions = tuple(sorted(alia_extensions))
+
+        with open('C:/Users/AJL/Documents/alia_extensions.txt','w',encoding='utf-8') as tf:
+            tf.write(alia_extensions[0])
+            for n in range(1,len(alia_extensions)):
+                tf.write(f'\n{alia_extensions[n]}')
+
+        return None
