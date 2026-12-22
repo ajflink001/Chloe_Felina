@@ -1384,7 +1384,7 @@ class ChloeAI:
                     tf.write(f"\n{log_lines[n]}")
                     counter += 1
 
-            del txt_lines
+            del log_lines
 
             if not exists((_metadata := f'{self.db_path}/{archive_db_name}/_metadata.txt')):
                 try:
