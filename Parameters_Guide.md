@@ -268,6 +268,10 @@ Parameters:
 
 
 
+**excluded\_explicit\_path** (*NoneType* or *String* or *Tuple* or *List* or *Set*) - An optional parameter that allows one or more explicitly specified paths to be excluded being archived into a Chloe\_Felina database. By default, this is set as None.
+
+
+
 **terminal\_progress\_display** (*Boolean*) - This parameters only comes into effect if tqdm module is installed/available. This allows the display of progress bar for data being processed by Chloe\_Felina and archived if using a terminal / command prompt display if set to True. This will NOT display or work properly in something like the Python IDLE. It will also result in the Chloe\_Felina performing slower than it would otherwise. By default, this is False.
 
 
