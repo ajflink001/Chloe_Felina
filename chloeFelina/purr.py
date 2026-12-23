@@ -3,6 +3,8 @@ from typing import AnyStr
 
 forbidden_file_chars = ('\\','/','*','?','"',"<",">","|")
 
+antinoise_list = lambda entry_string : re.split(r'[^a-zA-Z0-9]+',entry_string)
+
 def fileNameFixer(entry_string : str) -> str:
 
     for char in forbidden_file_chars:
@@ -47,7 +49,7 @@ def isQueryMatchHessed(entry_string : str, txt_lines : tuple[AnyStr]) -> bool:
 
     for txt_line in txt_lines:
         for word in tuple(decodeZipTxtLine(txt_line).lower().split(' ')):
-            if entry_string in ''.join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',word)) if segment]):
+            if entry_string in ''.join([segment for segment in tuple(antinoise_list(word)) if segment]):
                 return True
 
     return False
@@ -59,7 +61,7 @@ def isQueryMatchHod(entry_string : str, txt_lines : tuple[AnyStr]) -> bool:
         return False
 
     for txt_line in txt_lines:
-        if entry_string in ''.join([segment for segment in tuple(re.split(r'^[a-zA-Z0-9]+',decodeZipTxtLine(txt_line.lower()))) if segment]):
+        if entry_string in ''.join([segment for segment in tuple(antinoise_list(decodeZipTxtLine(txt_line.lower()))) if segment]):
             return True
 
     return False
@@ -71,7 +73,7 @@ def isQueryMatchKether(entry_string : str, txt_lines : tuple[AnyStr]) -> bool:
         return False
     elif len_txt_lines == 1:
         for word in tuple(decodeZipTxtLine(txt_lines[0]).lower().split(' ')):
-            if entry_string == "".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',word)) if segment]):
+            if entry_string == "".join([segment for segment in tuple(antinoise_list(word)) if segment]):
                 return True
     else:
         checked_index = -1
@@ -81,7 +83,7 @@ def isQueryMatchKether(entry_string : str, txt_lines : tuple[AnyStr]) -> bool:
             current_line = decodeZipTxtLine(txt_lines[n]) ; current_line_lower = current_line.lower()
             next_line = decodeZipTxtLine(txt_lines[n+1]) ; next_line_lower = next_line.lower()
             for item in tuple(set((current_line_lower+' '+next_line_lower).split(' ') + (current_line_lower+next_line_lower).split() + (current_line_lower.rstrip('-')+next_line_lower).split(' '))):
-                if entry_string == "".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',item)) if segment]):
+                if entry_string == "".join([segment for segment in tuple(antinoise_list(item)) if segment]):
                     return True
             checked_index = n+1
 
@@ -94,12 +96,12 @@ def isQueryMatchYesod(entry_string : str, txt_lines : tuple[AnyStr]) -> bool:
         return False
     elif len_txt_lines == 1:
         for word in tuple(decodeZipTxtLine(txt_lines[0]).lower().split(' ')):
-            if entry_string == "".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',word)) if segment]):
+            if entry_string == "".join([segment for segment in tuple(antinoise_list(word)) if segment]):
                 return True
     else:
         for n in range(len_txt_lines):
             for word in tuple(decodeZipTxtLine(txt_lines[n]).lower().split(' ')):
-                if entry_string == "".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',word)) if segment]):
+                if entry_string == "".join([segment for segment in tuple(antinoise_list(word)) if segment]):
                     return True
 
     return False
@@ -114,7 +116,7 @@ def isQueryMatchDaath(entry_string: str, entity_path : str, zf) -> bool:
                 break
             for item in tuple(decodeZipTxtLine(current_line).lower().split('|')):
                 for word in tuple(set(item.split(' ') + item.replace('-','').split(' ') + item.replace('_','').split(' '))):
-                    if entry_string == "".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',word)) if segment]):
+                    if entry_string == "".join([segment for segment in tuple(antinoise_list(word)) if segment]):
                         return True
 
     return False
@@ -128,7 +130,7 @@ def isQueryMatchChochmah(entry_string : str, entity_path : str, zf) -> bool:
             if not current_line:
                 break
             for group in tuple(decodeZipTxtLine(current_line).lower().split('|')):
-                if entry_string in ' '.join(["".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',word)) if segment]) for word in tuple(group.split(' '))]):
+                if entry_string in ' '.join(["".join([segment for segment in tuple(antinoise_list(word)) if segment]) for word in tuple(group.split(' '))]):
                     return True
 
     return False
@@ -140,11 +142,11 @@ def isQueryMatchGewurah(entry_string : str, txt_lines : tuple[AnyStr], max_line_
         return False
     elif len_txt_lines == 1:
         txt_line = decodeZipTxtLine(txt_lines[0]).lower()
-        if entry_string in " ".join(["".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',item)) if segment]) for item in tuple(txt_line.split(' '))]):
+        if entry_string in " ".join(["".join([segment for segment in tuple(antinoise_list(item)) if segment]) for item in tuple(txt_line.split(' '))]):
             return True
     elif len_txt_lines < max_line_concat:
         concat_lines = " ".join([decodeZipTxtLine(txt_line).lower() for txt_line in txt_lines])
-        if entry_string in " ".join(["".join([segment for segment in tuple(re.split(r'[^a-zA-Z0-9]+',word))]) for word in tuple(concat_lines.split(' '))]):
+        if entry_string in " ".join(["".join([segment for segment in tuple(antinoise_list(word))]) for word in tuple(concat_lines.split(' '))]):
             return True
     else:
         for n in range(len_txt_lines-max_line_concat+1):
