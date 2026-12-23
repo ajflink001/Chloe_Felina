@@ -5822,28 +5822,3 @@ class ChloeAI:
             playChloeHappy(self.wakeup_buffer[0],self.wakeup_buffer[1])
 
         return entity_counter
-
-
-    def getAllAliaExtensions(self) -> None:
-
-        alia_extensions = set()
-
-        for db_name in tuple(self.used_names):
-            with ZipFile(f'{self.db_path}/{db_name}.zip') as zf:
-                if '_alia_dosieroj.txt' in set(zf.namelist()):
-                    with zf.open('_alia_dosieroj.txt') as tf:
-                        while True:
-                            if not (line := tf.readline()):
-                                break
-                            line = decodeZipTxtLine(line).split('|')[0]
-                            if '.' in line:
-                                alia_extensions.add(line[line.rfind('.')+1:])
-
-        alia_extensions = tuple(sorted(alia_extensions))
-
-        with open('C:/Users/AJL/Documents/alia_extensions.txt','w',encoding='utf-8') as tf:
-            tf.write(alia_extensions[0])
-            for n in range(1,len(alia_extensions)):
-                tf.write(f'\n{alia_extensions[n]}')
-
-        return None
